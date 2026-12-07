@@ -5,8 +5,8 @@
 .prod-pro-stat strong{display:block;color:#f2f6ff;font-size:22px;line-height:1.4}
 .prod-pro-stat small{display:block;color:#8394ad;font-size:10px;margin-top:5px}
 .prod-pro-meter{height:5px;background:#26364e;border-radius:9px;overflow:hidden;margin-top:10px}
-.prod-pro-meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#1d4ed8,#60a5fa)}
-.prod-pro-search{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:0 12px;height:42px;border:1px solid #2c3b52;border-radius:11px;background:#0d1523;color:#60a5fa}
+.prod-pro-meter i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#8F001A,#FF6B7A)}
+.prod-pro-search{display:flex;align-items:center;gap:9px;margin:0 0 12px;padding:0 12px;height:42px;border:1px solid #2c3b52;border-radius:11px;background:#0d1523;color:#FF6B7A}
 .prod-pro-search span{font-size:20px}
 .prod-pro-search input{width:100%;min-width:0;border:0!important;outline:0!important;background:transparent!important;color:#edf4ff!important;font-size:11px}
 .prod-pro-search input::placeholder{color:#74849c}
@@ -22,7 +22,7 @@
 /* Script Quality Lab */
 .prod-script-coach{
  margin:18px 0 5px;padding:18px;border:1px solid #514477;border-radius:17px;
- background:radial-gradient(360px 180px at 0 0,#1D4ED821,transparent 72%),linear-gradient(145deg,#1b1b31,#111827);
+ background:radial-gradient(360px 180px at 0 0,#8F001A21,transparent 72%),linear-gradient(145deg,#1b1b31,#39000D);
  box-shadow:0 14px 34px #03071255,inset 0 1px 0 #ffffff08
 }
 .prod-script-coach-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
@@ -30,7 +30,7 @@
 .prod-script-coach-head p{margin:0;color:#aab5ca;font-size:10px}
 .prod-script-coach-mark{
  display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:13px;
- color:#e5d9ff;background:linear-gradient(145deg,#1D4ED833,#BFDBFE18);border:1px solid #1D4ED866;font-size:21px
+ color:#e5d9ff;background:linear-gradient(145deg,#8F001A33,#FFE7EA18);border:1px solid #8F001A66;font-size:21px
 }
 .prod-script-coach .prod-actions{margin:12px 0}
 .prod-script-coach .prod-review-editor{min-height:190px;border-color:#4a4269;background:#0d1220}
