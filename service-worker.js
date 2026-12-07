@@ -1,5 +1,5 @@
 'use strict';
-const CACHE_NAME = 'entelaqtak-shell-v83';
+const CACHE_NAME = 'entelaqtak-shell-v84';
 const APP_FILES = [
   './', './index.html', './workspace.html',
   './ui-polish.css', './ui-polish.css?v=20261121-nav-compact-1',
@@ -21,7 +21,7 @@ const APP_FILES = [
   './library-center.js', './visitor-tracker.js', './visitor-tracker.js?v=20261125-heartbeat-1',
   './control-center.js', './control-center.js?v=20261121-control-center-1',
   './workspace-pro.js', './workspace-pro.js?v=20261121-workspace-pro-1',
-  './manifest.webmanifest', './app-icon.svg', './favicon.svg', './legal.html', './advertise.html'
+  './manifest.webmanifest', './app-icon.svg', './favicon.svg', './admin.html', './script-studio.html', './legal.html', './advertise.html'
 ];
 const APP_BASE = new URL('./', self.location.href);
 
