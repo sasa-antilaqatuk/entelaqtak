@@ -1,27 +1,32 @@
 'use strict';
-const CACHE_NAME = 'entelaqtak-shell-v85';
+const CACHE_NAME = 'entelaqtak-shell-v86';
 const APP_FILES = [
   './', './index.html', './workspace.html',
-  './ui-polish.css', './ui-polish.css?v=20261208-cherryfix-2',
-  './design-system.css', './design-system.css?v=20261208-cherryfix-2',
-  './production-studio-pro.css', './production-studio-pro.css?v=20261208-cherryfix-2',
-  './button-system.css', './button-system.css?v=20261208-cherryfix-2',
-  './responsive-system.css', './responsive-system.css?v=20261208-cherryfix-2',
-  './sidebar-system.css', './sidebar-system.css?v=20261208-cherryfix-2',
-  './control-center.css', './control-center.css?v=20261208-cherryfix-2',
-  './workspace-pro.css', './workspace-pro.css?v=20261208-cherryfix-2',
-  './projects-hub.css', './projects-hub.css?v=20261208-cherryfix-2',
-  './cherry-cola.css', './cherry-cola.css?v=20261208-cherryfix-2',
-  './project-assets.css', './project-assets.css?v=20261208-cherryfix-2',
-  './project-assistant.css', './project-assistant.css?v=20261208-cherryfix-2',
-  './theme.js', './language.js', './creator-suite.js', './enhancements.js',
-  './project-assistant.js', './project-assistant.js?v=20261125-project-assistant-1',
-  './platform-hub.js', './production-studio.js', './production-studio.js?v=20261121-production-robust-2',
-  './production-studio-pro.js', './project-assets.js', './project-assets.js?v=20261125-project-assets-1', './projects-hub.js', './projects-hub.js?v=20261125-project-hub-1', './sidebar-organizer.js', './content-pack-pro.js',
-  './library-center.js', './visitor-tracker.js', './visitor-tracker.js?v=20261125-heartbeat-1',
-  './control-center.js', './control-center.js?v=20261121-control-center-1',
-  './workspace-pro.js', './workspace-pro.js?v=20261121-workspace-pro-1',
-  './manifest.webmanifest', './app-icon.svg', './favicon.svg', './admin.html', './script-studio.html', './legal.html', './advertise.html'
+  './ui-polish.css?v=20261208-cherryfix-2',
+  './design-system.css?v=20261208-cherryfix-2',
+  './production-studio-pro.css?v=20261208-cherryfix-2',
+  './button-system.css?v=20261208-cherryfix-2',
+  './responsive-system.css?v=20261208-cherryfix-2',
+  './sidebar-system.css?v=20261208-cherryfix-2',
+  './control-center.css?v=20261208-cherryfix-2',
+  './workspace-pro.css?v=20261208-cherryfix-2',
+  './project-assets.css?v=20261208-cherryfix-2',
+  './project-assistant.css?v=20261208-cherryfix-2',
+  './projects-hub.css?v=20261208-cherryfix-2',
+  './cherry-cola.css?v=20261208-cherryfix-2',
+  './creator-suite.js', './enhancements.js', './theme.js',
+  './platform-hub.js', './visitor-tracker.js?v=20261125-heartbeat-1',
+  './production-studio.js?v=20261121-production-robust-2',
+  './production-studio-pro.js',
+  './project-assets.js?v=20261125-project-assets-1',
+  './project-assistant.js?v=20261125-project-assistant-1',
+  './projects-hub.js?v=20261125-project-hub-1',
+  './content-pack-pro.js', './library-center.js',
+  './sidebar-organizer.js?v=20261125-sasa-script',
+  './language.js', './control-center.js?v=20261121-control-center-1',
+  './workspace-pro.js?v=20261121-workspace-pro-1',
+  './manifest.webmanifest', './app-icon.svg', './favicon.svg',
+  './admin.html', './script-studio.html', './legal.html', './advertise.html'
 ];
 const APP_BASE = new URL('./', self.location.href);
 
