@@ -1,0 +1,19 @@
+{
+  "appId": "com.entelaqtak.app",
+  "appName": "انطلاقتك",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "sasa-antilaqatuk.github.io"
+    ]
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1800,
+      "backgroundColor": "#2B010B",
+      "showSpinner": false
+    }
+  }
+}
