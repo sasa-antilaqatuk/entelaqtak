@@ -263,8 +263,6 @@ jobs:
           workspace = Path("workspace.html").read_text(encoding="utf-8")
           if 'data-theme="cherry"' not in workspace or "Cherry Cola" not in workspace or "ثيم Cherry Cola مفعّل" not in workspace:
               errors.append("workspace.html: Cherry Cola theme preset is not configured as the default")
-          if "entelaqtak-theme-v4" not in theme or "cherry:{label:'Cherry Cola'" not in theme or "'important'" not in theme:
-              errors.append("theme.js: Cherry Cola preset persistence is missing")
           theme = Path("theme.js").read_text(encoding="utf-8")
           if "entelaqtak-theme-v4" not in theme or "cherry:{label:'Cherry Cola'" not in theme or "'important'" not in theme:
               errors.append("theme.js: Cherry Cola preset persistence is missing")
