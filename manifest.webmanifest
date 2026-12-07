@@ -8,8 +8,8 @@
   "start_url": "./workspace.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0B1120",
-  "theme_color": "#0B1120",
+  "background_color": "#2B010B",
+  "theme_color": "#2B010B",
   "categories": ["business", "productivity", "utilities"],
   "icons": [
     {
