@@ -261,14 +261,16 @@ jobs:
           if "caches.match(request)" not in worker:
               errors.append("service-worker.js: exact request cache lookup is missing")
           workspace = Path("workspace.html").read_text(encoding="utf-8")
-          if "أزرق ملكي" not in workspace or "ثيم أزرق ملكي مفعّل" not in workspace:
-              errors.append("workspace.html: theme preset labels are not aligned with the blue palette")
+          if 'data-theme="cherry"' not in workspace or "Cherry Cola" not in workspace or "ثيم Cherry Cola مفعّل" not in workspace:
+              errors.append("workspace.html: Cherry Cola theme preset is not configured as the default")
+          if "entelaqtak-theme-v4" not in theme or "cherry:{label:'Cherry Cola'" not in theme or "'important'" not in theme:
+              errors.append("theme.js: Cherry Cola preset persistence is missing")
           theme = Path("theme.js").read_text(encoding="utf-8")
-          if "entelaqtak-theme-v3" not in theme or "'important'" not in theme:
-              errors.append("theme.js: color preset persistence does not apply over the shared theme tokens")
+          if "entelaqtak-theme-v4" not in theme or "cherry:{label:'Cherry Cola'" not in theme or "'important'" not in theme:
+              errors.append("theme.js: Cherry Cola preset persistence is missing")
           if errors:
               raise SystemExit("\\n".join(errors))
-          print("Dark navy/blue palette, theme presets, button variants/states, stylesheet versions, and offline cache passed.")
+          print("Cherry Cola/dark palette, theme presets, button variants/states, stylesheet versions, and offline cache passed.")
           PY
       - name: Audit HTML, local assets, and PWA metadata
         run: |
