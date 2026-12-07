@@ -104,7 +104,7 @@ jobs:
             const count = platformHub.split(needle).length - 1;
             assert(count === 1, 'Expected exactly one click handler for ' + id + ', found ' + count);
           }
-          assert(worker.includes("entelaqtak-shell-v84"), 'Service worker cache version was not bumped.');
+          assert(worker.includes("entelaqtak-shell-v85"), 'Service worker cache version was not bumped.');
           assert(!worker.includes("ignoreSearch:true") && !worker.includes("ignoreSearch: true") && worker.includes("caches.match(request)"), 'Service worker must preserve versioned asset URLs in cache lookups.');
           const visitor = fs.readFileSync('visitor-tracker.js', 'utf8');
           const signup = fs.readFileSync('supabase/functions/username-signup/index.ts', 'utf8');
@@ -168,17 +168,17 @@ jobs:
           assert(worker.includes("'./language.js'"), 'Language module missing from offline app shell.');
           console.log('Workspace state identity, platform event bindings, and offline cache checks passed.');
           NODE
-      - name: Audit dark theme and blue button states
+      - name: Audit Cherry Cola theme consistency and button states
         run: |
           python3 - <<'PY'
           from pathlib import Path
           errors = []
           versions = {
-              "index.html": "20261125-blue-unified-1",
-              "workspace.html": "20261125-blue-unified-1",
-              "admin.html": "20261125-blue-unified-1",
-              "advertise.html": "20261125-blue-unified-1",
-              "legal.html": "20261125-blue-unified-1",
+              "index.html": "20261208-cherryfix-2",
+              "workspace.html": "20261208-cherryfix-2",
+              "admin.html": "20261208-cherryfix-2",
+              "advertise.html": "20261208-cherryfix-2",
+              "legal.html": "20261208-cherryfix-2",
           }
           for page, version in versions.items():
               html = Path(page).read_text(encoding="utf-8")
@@ -189,7 +189,7 @@ jobs:
               errors.append("cherry-cola.css: Cherry Cola palette is incomplete")
           for page in ("index.html", "workspace.html", "admin.html", "advertise.html", "legal.html", "script-studio.html"):
               html = Path(page).read_text(encoding="utf-8")
-              if "cherry-cola.css?v=20261208-1" not in html:
+              if "cherry-cola.css?v=20261208-cherryfix-2" not in html:
                   errors.append(f"{page}: Cherry Cola stylesheet is not linked")
           workspace = Path("workspace.html").read_text(encoding="utf-8")
           if "sidebar-system.css?v=20261121-sidebar-v7-1" not in workspace:
@@ -207,10 +207,9 @@ jobs:
               if source.count("{") != source.count("}"):
                   errors.append(name + ": unbalanced CSS blocks")
           required = [
-              "--bg:#0B1120", "--action:#2563EB", "--action-hover:#1D4ED8",
+              "--bg:#2B010B", "--accent:#D4193C", "--accent2:#FF6B7A",
               "button:hover", "button:active", "button:focus-visible", "button:disabled",
-              "linear-gradient(115deg,#2563EB,#3B82F6)",
-              ".nav button.active", ".theme-swatch.aurora", "prefers-reduced-motion:reduce",
+              ".nav button.active", ".theme-swatch.cherry", "prefers-reduced-motion:reduce",
               "button.active,#nav button.active", ".cp-output button,.cp-foot button", "button.primary,button.secondary,button.danger", "button.menu-toggle,button.theme-close", ".lang button,.theme-panel button", "#view-settings button",
           ]
           for token in required:
@@ -225,13 +224,16 @@ jobs:
           for token in legacy_palette:
               if token in workspace_theme:
                   errors.append("workspace.html: legacy purple palette token remains " + token)
-          if "#2563eb" not in workspace_theme or "#38bdf8" not in workspace_theme:
-              errors.append("workspace.html: unified blue accent palette is missing")
+          if "#d4193c" not in workspace_theme or "#ff6b7a" not in workspace_theme:
+              errors.append("workspace.html: Cherry Cola accent palette is missing")
+          for token in ("#2563eb", "#38bdf8", "#3b82f6", "#60a5fa"):
+              if token in workspace_theme:
+                  errors.append("workspace.html: legacy blue accent remains " + token)
           admin = Path("admin.html").read_text(encoding="utf-8")
           if "unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js" not in admin:
               errors.append("admin.html: Supabase CDN fallback is missing")
           worker = Path("service-worker.js").read_text(encoding="utf-8")
-          if "entelaqtak-shell-v84" not in worker:
+          if "entelaqtak-shell-v85" not in worker:
               errors.append("service-worker.js: shell cache version was not bumped")
           if "'./sidebar-system.css'" not in worker:
               errors.append("service-worker.js: new sidebar stylesheet missing from offline cache")
@@ -248,7 +250,7 @@ jobs:
               if 'button-system.css?v=20261120-buttons-1' not in html:
                   errors.append(f"{page}: button system stylesheet is missing")
           button_rules = [
-              "linear-gradient(135deg,#2563EB", "button:hover", "button:active",
+              "linear-gradient(135deg,#D4193C", "button:hover", "button:active",
               "button:focus-visible", "button:disabled", "button[aria-busy=\"true\"]",
               "button.danger", ".theme-preset[aria-pressed=\"true\"]",
               ".quick button", "#nav button.active", "prefers-reduced-motion:reduce"
@@ -268,7 +270,7 @@ jobs:
               errors.append("theme.js: Cherry Cola preset persistence is missing")
           if errors:
               raise SystemExit("\\n".join(errors))
-          print("Cherry Cola/dark palette, theme presets, button variants/states, stylesheet versions, and offline cache passed.")
+          print("Cherry Cola palette consistency, button variants/states, stylesheet versions, and offline cache passed.")
           PY
       - name: Audit HTML, local assets, and PWA metadata
         run: |
