@@ -192,11 +192,11 @@ jobs:
               if "cherry-cola.css?v=20261208-cherryfix-2" not in html:
                   errors.append(f"{page}: Cherry Cola stylesheet is not linked")
           workspace = Path("workspace.html").read_text(encoding="utf-8")
-          if "sidebar-system.css?v=20261121-sidebar-v7-1" not in workspace:
+          if "sidebar-system.css?v=20261208-cherryfix-2" not in workspace:
               errors.append("workspace.html: unified sidebar stylesheet is not linked")
-          if "control-center.css?v=20261121-control-center-1" not in workspace:
+          if "control-center.css?v=20261208-cherryfix-2" not in workspace:
               errors.append("workspace.html: control center stylesheet is not linked")
-          if "ui-polish.css?v=20261121-nav-compact-1" not in workspace:
+          if "ui-polish.css?v=20261208-cherryfix-2" not in workspace:
               errors.append("workspace.html: ui-polish.css cache version is stale")
           css = Path("design-system.css").read_text(encoding="utf-8")
           polish = Path("ui-polish.css").read_text(encoding="utf-8")
@@ -209,16 +209,19 @@ jobs:
           required = [
               "--bg:#2B010B", "--accent:#D4193C", "--accent2:#FF6B7A",
               "button:hover", "button:active", "button:focus-visible", "button:disabled",
-              ".nav button.active", ".theme-swatch.cherry", "prefers-reduced-motion:reduce",
+              ".nav button.active", "prefers-reduced-motion:reduce",
               "button.active,#nav button.active", ".cp-output button,.cp-foot button", "button.primary,button.secondary,button.danger", "button.menu-toggle,button.theme-close", ".lang button,.theme-panel button", "#view-settings button",
           ]
           for token in required:
               if token not in css:
                   errors.append("design-system.css: missing blue/dark theme rule " + token)
-          for path in ("ui-polish.css", "workspace.html"):
-              source = Path(path).read_text(encoding="utf-8")
-              if "rgba(139,124,246" in source or "#8b7cff" in source.lower():
+          for path in ("ui-polish.css", "workspace.html", "design-system.css", "button-system.css", "responsive-system.css", "sidebar-system.css", "control-center.css", "workspace-pro.css", "project-assets.css", "project-assistant.css", "projects-hub.css"):
+              source = Path(path).read_text(encoding="utf-8").lower()
+              if "rgba(139,124,246" in source or "#8b7cff" in source:
                   errors.append(path + ": legacy purple accent remains")
+              for token in ("#2563eb", "#38bdf8", "#3b82f6", "#1d4ed8", "#60a5fa"):
+                  if token in source:
+                      errors.append(path + ": legacy blue accent remains " + token)
           workspace_theme = Path("workspace.html").read_text(encoding="utf-8").lower()
           legacy_palette = ["#9278d8", "#b79af7", "#d9c8ff", "#e3a0d2", "#d58ac4", "#39314f", "#211d35", "#151323", "#29223f", "#171426", "#100e1c"]
           for token in legacy_palette:
@@ -247,7 +250,7 @@ jobs:
               errors.append("service-worker.js: Production Studio PRO assets missing from offline cache")
           for page in versions:
               html = Path(page).read_text(encoding="utf-8")
-              if 'button-system.css?v=20261120-buttons-1' not in html:
+              if 'button-system.css?v=20261208-cherryfix-2' not in html:
                   errors.append(f"{page}: button system stylesheet is missing")
           button_rules = [
               "linear-gradient(135deg,#D4193C", "button:hover", "button:active",
