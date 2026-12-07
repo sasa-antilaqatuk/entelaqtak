@@ -1,8 +1,9 @@
 (()=>{'use strict';
-const STORAGE_KEY='entelaqtak-theme-v3';
+const STORAGE_KEY='entelaqtak-theme-v4';
 const root=document.documentElement;
 const $=id=>document.getElementById(id);
 const palettes={
+ cherry:{label:'Cherry Cola',primary:'#D4193C',secondary:'#FF6B7A'},
  aurora:{label:'أزرق ملكي',primary:'#2563EB',secondary:'#38BDF8'},
  ocean:{label:'أزرق المحيط',primary:'#0EA5E9',secondary:'#2563EB'},
  sunset:{label:'نيلي هادئ',primary:'#4F46E5',secondary:'#60A5FA'},
@@ -16,7 +17,7 @@ const status=$('themeStatus');
 if(!toggle||!panel||!primaryInput||!secondaryInput)return;
 const hexToRgb=value=>{
  const hex=String(value||'').replace('#','');
- if(!/^[0-9a-f]{6}$/i.test(hex))return '37,99,235';
+ if(!/^[0-9a-f]{6}$/i.test(hex))return '212,25,60';
  return [0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)).join(',');
 };
 const safeColor=(value,fallback)=>/^#[0-9a-f]{6}$/i.test(String(value||''))?value:fallback;
@@ -45,13 +46,13 @@ function readSaved(){
  try{
   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
   if(saved&&typeof saved==='object'){
-   const name=saved.name==='custom'?'custom':(palettes[saved.name]?saved.name:'aurora');
-   if(name==='custom')return {name,primary:safeColor(saved.primary,'#2563EB'),secondary:safeColor(saved.secondary,'#38BDF8')};
+   const name=saved.name==='custom'?'custom':(palettes[saved.name]?saved.name:'cherry');
+   if(name==='custom')return {name,primary:safeColor(saved.primary,'#D4193C'),secondary:safeColor(saved.secondary,'#38BDF8')};
    const p=palettes[saved.name];
    if(p)return {name:saved.name,primary:safeColor(saved.primary,p.primary),secondary:p.secondary};
   }
  }catch(error){}
- return {name:'aurora',primary:palettes.aurora.primary,secondary:palettes.aurora.secondary};
+ return {name:'cherry',primary:palettes.cherry.primary,secondary:palettes.cherry.secondary};
 }
 function openPanel(){
  panel.hidden=false;
@@ -84,8 +85,8 @@ function applyCustom(){
 primaryInput.addEventListener('input',applyCustom);
 secondaryInput.addEventListener('input',applyCustom);
 $('themeReset')?.addEventListener('click',()=>{
- const preset=palettes.aurora;
- applyTheme('aurora',preset.primary,preset.secondary);
+ const preset=palettes.cherry;
+ applyTheme('cherry',preset.primary,preset.secondary);
 });
 const saved=readSaved();
 applyTheme(saved.name,saved.primary,saved.secondary,false);
