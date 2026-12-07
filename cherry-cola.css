@@ -214,3 +214,11 @@ select option{background:#30000B!important;color:#FFE7EA!important}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* Final palette lock across all shared components */
+:root{--bg:#2B010B!important;--surface:#39000D!important;--surface2:#540012!important;--panel:#39000D!important;--panel2:#540012!important;--line:rgba(255,107,122,.20)!important;--text:#FFE7EA!important;--muted:#E3B7C0!important;--accent:#D4193C!important;--accent2:#FF6B7A!important;--purple:#D4193C!important;--mint:#FF6B7A!important;--cyan:#FF9BA7!important;--green:#FF6B7A!important;--workspace-violet:#D4193C!important;--workspace-mint:#FF6B7A!important;--workspace-border:rgba(255,107,122,.24)!important;--action:#D4193C!important;--action-hover:#8F001A!important;--btn-primary:#D4193C!important;--btn-primary-hover:#8F001A!important;--sidebar-bg:#31000B!important;--sidebar-panel:#480010!important;--sidebar-line:rgba(255,107,122,.22)!important}
+.theme-presets .theme-preset:not([data-theme="cherry"]),.theme-custom{display:none!important}
+.theme-panel{background:linear-gradient(145deg,#540012,#2B010B)!important;border-color:rgba(255,107,122,.30)!important;color:#FFE7EA!important}
+.theme-preset[data-theme="cherry"]{background:rgba(212,25,60,.18)!important;border-color:#FF6B7A!important}
+.theme-swatch.cherry{background:linear-gradient(135deg,#2B010B,#D4193C,#FF6B7A)!important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline-color:#FF6B7A!important}
