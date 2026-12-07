@@ -22,7 +22,7 @@ const hexToRgb=value=>{
 };
 const safeColor=(value,fallback)=>/^#[0-9a-f]{6}$/i.test(String(value||''))?value:fallback;
 function applyTheme(name,primary,secondary,save=true){
- const preset=palettes[name]||palettes.aurora;
+ const preset=palettes[name]||palettes.cherry;
  primary=safeColor(primary,preset.primary);
  secondary=safeColor(secondary,preset.secondary);
  root.dataset.theme=name;
@@ -47,7 +47,7 @@ function readSaved(){
   const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
   if(saved&&typeof saved==='object'){
    const name=saved.name==='custom'?'custom':(palettes[saved.name]?saved.name:'cherry');
-   if(name==='custom')return {name,primary:safeColor(saved.primary,'#D4193C'),secondary:safeColor(saved.secondary,'#38BDF8')};
+   if(name==='custom')return {name,primary:safeColor(saved.primary,'#D4193C'),secondary:safeColor(saved.secondary,'#FF6B7A')};
    const p=palettes[saved.name];
    if(p)return {name:saved.name,primary:safeColor(saved.primary,p.primary),secondary:p.secondary};
   }
