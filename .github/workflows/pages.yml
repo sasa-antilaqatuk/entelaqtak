@@ -89,7 +89,7 @@ jobs:
           assert(diagnostics.includes('diagnosticIndexedDBCheck') && diagnostics.includes('diagnosticServiceWorkerCheck'), 'Storage and offline diagnostics are incomplete.');
           const workspacePro = fs.readFileSync('workspace-pro.js', 'utf8');
           const workspaceProCss = fs.readFileSync('workspace-pro.css', 'utf8');
-          assert(workspace.includes('workspace-pro.css?v=20261121-workspace-pro-1') && workspace.includes('workspace-pro.js?v=20261121-workspace-pro-1'), 'Workspace PRO assets are not linked.');
+          assert(workspace.includes('workspace-pro.css?v=20261208-cherryfix-2') && workspace.includes('workspace-pro.js?v=20261121-workspace-pro-1'), 'Workspace PRO assets are not linked.');
           assert(workspacePro.includes('workspacePlan') && workspacePro.includes('Ctrl K') && workspacePro.includes('wpCommandOverlay'), 'Weekly planner or command palette is missing.');
           assert(workspacePro.includes('app.openProductionProject') && workspacePro.includes('data-task-toggle'), 'Workspace PRO project resume or task controls are missing.');
           assert(workspaceProCss.includes('.wp-execution-grid') && workspaceProCss.includes('.wp-command-dialog'), 'Workspace PRO responsive dashboard styles are missing.');
@@ -120,7 +120,7 @@ jobs:
           assert(organizer.includes("max-width: 1100px") && organizer.includes("aria-hidden"), 'Responsive sidebar drawer breakpoint or accessibility state is missing.');
           const responsive = fs.readFileSync('responsive-system.css', 'utf8');
           assert(responsive.includes('@media(max-width:900px)') && responsive.includes('safe-area-inset-bottom') && responsive.includes('minmax(0,1fr)'), 'Responsive system is missing tablet, safe-area, or overflow protections.');
-          assert(workspace.includes('responsive-system.css?v=20261121-responsive-9'), 'Workspace responsive stylesheet is not linked.');
+          assert(workspace.includes('responsive-system.css?v=20261208-cherryfix-2'), 'Workspace responsive stylesheet is not linked.');
           assert(worker.includes("'./responsive-system.css'"), 'Responsive stylesheet missing from offline app shell.');
           assert(workspace.includes("DOMContentLoaded") && workspace.includes("window.EntelaqtakApp?.go(initialView)"), "Saved dynamic views must be restored after deferred feature modules load.");
           assert(workspace.includes("const route=window.EntelaqtakApp?.go") && workspace.includes("route(b.dataset.view)") && workspace.includes("route(button.dataset.go)"), 'Navigation must call the current feature-aware application router.');
@@ -133,19 +133,19 @@ jobs:
           assert(sidebar.includes('Sidebar System v6') && sidebar.includes('html.sidebar-js-ready #workspaceSidebar.sidebar.is-drawer-open') && sidebar.includes('.sidebar-drawer-backdrop[hidden]'), 'Unified sidebar drawer rules or overlay visibility are missing.');
           assert(organizer.includes('organizedV5') && organizer.includes('nav-label') && organizer.includes('nav-home-shortcut'), 'Sidebar text labels or single home shortcut are missing.');
           const projectsHub = fs.readFileSync('projects-hub.js', 'utf8');
-          assert(workspace.includes('projects-hub.css?v=20261125-project-hub-1') && workspace.includes('projects-hub.js?v=20261125-project-hub-1'), 'Projects Hub assets are not linked.');
+          assert(workspace.includes('projects-hub.css?v=20261208-cherryfix-2') && workspace.includes('projects-hub.js?v=20261125-project-hub-1'), 'Projects Hub assets are not linked.');
           assert(organizer.includes("['projects','مشاريعي','▦']") && projectsHub.includes('app.addViews.add(\'projects\')') && projectsHub.includes('openProductionProject'), 'Projects Hub module and routes are not linked.');
           assert(worker.includes("'./projects-hub.js'") && worker.includes("'./projects-hub.css'"), 'Projects Hub offline assets are missing.');
           const projectAssets = fs.readFileSync('project-assets.js', 'utf8');
           const projectAssetsMigration = fs.readFileSync('supabase/migrations/20261125030221_create_private_project_assets_bucket.sql', 'utf8');
-          assert(workspace.includes('project-assets.css?v=20261125-project-assets-1') && workspace.includes('project-assets.js?v=20261125-project-assets-1'), 'Project Assets module is not linked.');
+          assert(workspace.includes('project-assets.css?v=20261208-cherryfix-2') && workspace.includes('project-assets.js?v=20261125-project-assets-1'), 'Project Assets module is not linked.');
           assert(projectAssets.includes("entelaqtak-project-assets") && projectAssets.includes('getSupabaseClient') && projectAssets.includes('deleteProjectFiles'), 'Project Assets storage integration is incomplete.');
           assert(projectAssetsMigration.includes("public = false") && projectAssetsMigration.includes('storage.foldername(name)') && projectAssetsMigration.includes('auth.uid()'), 'Project Assets private bucket policies are missing.');
           assert(worker.includes("'./project-assets.js'") && worker.includes("'./project-assets.css'"), 'Project Assets offline assets are missing.');
           const projectAssistant = fs.readFileSync('project-assistant.js', 'utf8');
           const projectAssistantCss = fs.readFileSync('project-assistant.css', 'utf8');
           const aiAssistant = fs.readFileSync('supabase/functions/ai-assistant/index.ts', 'utf8');
-          assert(workspace.includes('project-assistant.css?v=20261125-project-assistant-1') && workspace.includes('project-assistant.js?v=20261125-project-assistant-1'), 'Project Assistant assets are not linked.');
+          assert(workspace.includes('project-assistant.css?v=20261208-cherryfix-2') && workspace.includes('project-assistant.js?v=20261125-project-assistant-1'), 'Project Assistant assets are not linked.');
           assert(projectAssistant.includes("app.callAI('project_assistant'") && projectAssistant.includes('aiConversation'), 'Project Assistant chat or per-project history is missing.');
           assert(projectAssistant.includes('applyProposal') && projectAssistant.includes('undoProposal') && projectAssistant.includes('aiFieldHistory'), 'Project Assistant approval, backup or undo controls are missing.');
           assert(projectAssistant.includes('FIELD_RULES') && projectAssistant.includes('data-paa-apply') && projectAssistant.includes('data-paa-undo'), 'Project Assistant field allowlist or confirmation buttons are missing.');
@@ -155,7 +155,7 @@ jobs:
           assert(projectAssistantCss.includes('#projectAssistantPanel') && worker.includes("'./project-assistant.js'") && worker.includes("'./project-assistant.css'"), 'Project Assistant styles or offline assets are missing.');
           assert(sidebar.includes('Sidebar layout repair v7') && sidebar.includes('flex:0 0 auto!important') && sidebar.includes('>.nav-section-items>button[data-view]>.nav-label'), 'Sidebar sections and labels must retain their natural vertical layout.');
           assert(sidebar.includes('@media(min-width:1101px)') && sidebar.includes('@media(max-width:1100px)') && sidebar.includes('html[dir="ltr"].sidebar-js-ready'), 'Desktop/mobile or LTR sidebar positioning is incomplete.');
-          assert(responsive.includes('Navigation Redesign v5') && responsive.includes('#workspaceSidebar>.workspace-card') && responsive.includes('--nav-blue:#3b82f6'), 'Premium sidebar redesign styles are missing.');
+          assert(responsive.includes('Navigation Redesign v5') && responsive.includes('#workspaceSidebar>.workspace-card') && responsive.includes('--nav-blue:#D4193C'), 'Premium sidebar redesign styles are missing.');
           assert(responsive.includes('#workspaceSidebar>.workspace-card{display:block!important}'), 'Desktop workspace card must remain vertically stacked.');
           assert(worker.includes("'./button-system.css'"), 'Button stylesheet missing from offline app shell.');
           assert(worker.includes("'./production-studio-pro.js'"), 'Production PRO module missing from offline app shell.');
@@ -384,7 +384,7 @@ jobs:
           studio_required = [
               'src="./production-studio.js?v=20261121-production-robust-2"',
               'src="./production-studio-pro.js"',
-              'production-studio-pro.css?v=20261121-pro-1',
+              'production-studio-pro.css?v=20261208-cherryfix-2',
               "productionProjects:[]",
               "records('productionProjects')",
               "'productionProjects','posts'",
