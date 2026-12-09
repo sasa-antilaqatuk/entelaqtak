@@ -3,6 +3,8 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -63,7 +65,7 @@ jobs:
               raise SystemExit("No executable inline JavaScript found")
           print(f"Extracted {total} executable inline script(s) from all interactive HTML pages.")
           PY
-          for file in creator-suite.js enhancements.js theme.js platform-hub.js production-studio.js production-studio-pro.js project-assets.js project-assistant.js sidebar-organizer.js projects-hub.js content-pack-pro.js library-center.js visitor-tracker.js control-center.js workspace-pro.js service-worker.js language.js; do
+          for file in creator-suite.js enhancements.js theme.js platform-hub.js production-studio.js production-studio-pro.js project-assets.js project-assistant.js sidebar-organizer.js projects-hub.js content-pack-pro.js library-center.js visitor-tracker.js control-center.js workspace-pro.js entelaqtak-v2.js service-worker.js language.js; do
             echo "Checking $file"
             node --check "$file"
           done
@@ -203,7 +205,7 @@ jobs:
           buttons = Path("button-system.css").read_text(encoding="utf-8")
           production = Path("production-studio-pro.css").read_text(encoding="utf-8")
           responsive = Path("responsive-system.css").read_text(encoding="utf-8")
-          for name, source in (("design-system.css", css), ("ui-polish.css", polish), ("button-system.css", buttons), ("production-studio-pro.css", production), ("responsive-system.css", responsive), ("sidebar-system.css", Path("sidebar-system.css").read_text(encoding="utf-8")), ("control-center.css", Path("control-center.css").read_text(encoding="utf-8")), ("workspace-pro.css", Path("workspace-pro.css").read_text(encoding="utf-8")) ):
+          for name, source in (("design-system.css", css), ("ui-polish.css", polish), ("button-system.css", buttons), ("production-studio-pro.css", production), ("responsive-system.css", responsive), ("sidebar-system.css", Path("sidebar-system.css").read_text(encoding="utf-8")), ("control-center.css", Path("control-center.css").read_text(encoding="utf-8")), ("workspace-pro.css", Path("workspace-pro.css").read_text(encoding="utf-8")), ("entelaqtak-v2.css", Path("entelaqtak-v2.css").read_text(encoding="utf-8")) ):
               if source.count("{") != source.count("}"):
                   errors.append(name + ": unbalanced CSS blocks")
           required = [
