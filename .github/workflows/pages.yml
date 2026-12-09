@@ -86,6 +86,7 @@ jobs:
           const worker = fs.readFileSync('service-worker.js', 'utf8');
           const diagnostics = fs.readFileSync('enhancements.js', 'utf8');
           const assert = (condition, message) => { if (!condition) throw new Error(message); };
+          const hasCachedAsset = name => worker.includes("'./" + name + "'") || worker.includes("'./" + name + "?v=");
           assert(diagnostics.includes('diagnosticAssetCheck') && diagnostics.includes('diagnosticRouteCheck'), 'Live asset and route diagnostics are missing.');
           assert(diagnostics.includes('diagnosticRuntimeErrors') && diagnostics.includes('unhandledrejection'), 'Runtime error capture is missing from diagnostics.');
           assert(diagnostics.includes('diagnosticIndexedDBCheck') && diagnostics.includes('diagnosticServiceWorkerCheck'), 'Storage and offline diagnostics are incomplete.');
@@ -95,7 +96,7 @@ jobs:
           assert(workspacePro.includes('workspacePlan') && workspacePro.includes('Ctrl K') && workspacePro.includes('wpCommandOverlay'), 'Weekly planner or command palette is missing.');
           assert(workspacePro.includes('app.openProductionProject') && workspacePro.includes('data-task-toggle'), 'Workspace PRO project resume or task controls are missing.');
           assert(workspaceProCss.includes('.wp-execution-grid') && workspaceProCss.includes('.wp-command-dialog'), 'Workspace PRO responsive dashboard styles are missing.');
-          assert(worker.includes("'./workspace-pro.js'") && worker.includes("'./workspace-pro.css'"), 'Workspace PRO assets are missing from the offline cache.');
+          assert(hasCachedAsset('workspace-pro.js') && hasCachedAsset('workspace-pro.css'), 'Workspace PRO assets are missing from the offline cache.');
 
           assert(workspace.includes('function replaceWorkspaceState(next)'), 'Stable workspace state helper is missing.');
           for (const pattern of [/state=merged;/, /state=normalizeState\(incoming\);/, /state=normalizeState\(d\);/, /state=data\?\.data/]) {
@@ -123,27 +124,27 @@ jobs:
           const responsive = fs.readFileSync('responsive-system.css', 'utf8');
           assert(responsive.includes('@media(max-width:900px)') && responsive.includes('safe-area-inset-bottom') && responsive.includes('minmax(0,1fr)'), 'Responsive system is missing tablet, safe-area, or overflow protections.');
           assert(workspace.includes('responsive-system.css?v=20261208-cherryfix-2'), 'Workspace responsive stylesheet is not linked.');
-          assert(worker.includes("'./responsive-system.css'"), 'Responsive stylesheet missing from offline app shell.');
+          assert(hasCachedAsset('responsive-system.css'), 'Responsive stylesheet missing from offline app shell.');
           assert(workspace.includes("DOMContentLoaded") && workspace.includes("window.EntelaqtakApp?.go(initialView)"), "Saved dynamic views must be restored after deferred feature modules load.");
           assert(workspace.includes("const route=window.EntelaqtakApp?.go") && workspace.includes("route(b.dataset.view)") && workspace.includes("route(button.dataset.go)"), 'Navigation must call the current feature-aware application router.');
           assert(production.includes("app.go = function(id)") && !production.includes("productionNav.addEventListener('click', () => render())"), 'Production Studio route must use the shared application router without duplicate rendering.');
           assert(production.includes("__entelaqtakProductionStudioStatus = 'ready'") && production.includes("Production Studio initialization failed:") && production.includes("const existingView = document.getElementById('view-production')"), 'Production Studio must expose initialization state and recover from existing-view or startup errors.');
           assert(workspace.includes('home-tools-directory') && workspace.includes('home-primary-tools'), 'Visible home tool directory and primary shortcuts are missing.');
           assert(workspace.includes('control-center-heading') && (workspace.match(/class="control-action alt"/g) || []).length === 3, 'Control center heading or quick actions are missing.');
-          assert(worker.includes("'./control-center.css'") && worker.includes("'./control-center.js'"), 'Control center assets are missing from offline app shell.');
+          assert(hasCachedAsset('control-center.css') && hasCachedAsset('control-center.js'), 'Control center assets are missing from offline app shell.');
           assert(polish.includes('#nav.nav-organized-desktop') && responsive.includes('#nav.nav-organized-desktop .nav-section-title::after') && responsive.includes('content:none!important'), 'Always-open, arrow-free sidebar styles are missing.');
           assert(sidebar.includes('Sidebar System v6') && sidebar.includes('html.sidebar-js-ready #workspaceSidebar.sidebar.is-drawer-open') && sidebar.includes('.sidebar-drawer-backdrop[hidden]'), 'Unified sidebar drawer rules or overlay visibility are missing.');
           assert(organizer.includes('organizedV5') && organizer.includes('nav-label') && organizer.includes('nav-home-shortcut'), 'Sidebar text labels or single home shortcut are missing.');
           const projectsHub = fs.readFileSync('projects-hub.js', 'utf8');
           assert(workspace.includes('projects-hub.css?v=20261208-cherryfix-2') && workspace.includes('projects-hub.js?v=20261125-project-hub-1'), 'Projects Hub assets are not linked.');
           assert(organizer.includes("['projects','مشاريعي','▦']") && projectsHub.includes('app.addViews.add(\'projects\')') && projectsHub.includes('openProductionProject'), 'Projects Hub module and routes are not linked.');
-          assert(worker.includes("'./projects-hub.js'") && worker.includes("'./projects-hub.css'"), 'Projects Hub offline assets are missing.');
+          assert(hasCachedAsset('projects-hub.js') && hasCachedAsset('projects-hub.css'), 'Projects Hub offline assets are missing.');
           const projectAssets = fs.readFileSync('project-assets.js', 'utf8');
           const projectAssetsMigration = fs.readFileSync('supabase/migrations/20261125030221_create_private_project_assets_bucket.sql', 'utf8');
           assert(workspace.includes('project-assets.css?v=20261208-cherryfix-2') && workspace.includes('project-assets.js?v=20261125-project-assets-1'), 'Project Assets module is not linked.');
           assert(projectAssets.includes("entelaqtak-project-assets") && projectAssets.includes('getSupabaseClient') && projectAssets.includes('deleteProjectFiles'), 'Project Assets storage integration is incomplete.');
           assert(projectAssetsMigration.includes("public = false") && projectAssetsMigration.includes('storage.foldername(name)') && projectAssetsMigration.includes('auth.uid()'), 'Project Assets private bucket policies are missing.');
-          assert(worker.includes("'./project-assets.js'") && worker.includes("'./project-assets.css'"), 'Project Assets offline assets are missing.');
+          assert(hasCachedAsset('project-assets.js') && hasCachedAsset('project-assets.css'), 'Project Assets offline assets are missing.');
           const projectAssistant = fs.readFileSync('project-assistant.js', 'utf8');
           const projectAssistantCss = fs.readFileSync('project-assistant.css', 'utf8');
           const aiAssistant = fs.readFileSync('supabase/functions/ai-assistant/index.ts', 'utf8');
@@ -154,20 +155,20 @@ jobs:
           assert(aiAssistant.includes('projectProposalLimits') && aiAssistant.includes('proposal = {') && aiAssistant.includes('content,'), 'Project Assistant server-side proposal validation is missing.');
           assert(projectAssets.includes('readTextAttachment') && projectAssistant.includes('readTextAttachment'), 'Project Assistant text attachment context is unavailable.');
           assert(aiAssistant.includes('"project_assistant"') && aiAssistant.includes('project_assistant:'), 'Project Assistant Edge Function tool is missing.');
-          assert(projectAssistantCss.includes('#projectAssistantPanel') && worker.includes("'./project-assistant.js'") && worker.includes("'./project-assistant.css'"), 'Project Assistant styles or offline assets are missing.');
+          assert(projectAssistantCss.includes('#projectAssistantPanel') && hasCachedAsset('project-assistant.js') && hasCachedAsset('project-assistant.css'), 'Project Assistant styles or offline assets are missing.');
           assert(sidebar.includes('Sidebar layout repair v7') && sidebar.includes('flex:0 0 auto!important') && sidebar.includes('>.nav-section-items>button[data-view]>.nav-label'), 'Sidebar sections and labels must retain their natural vertical layout.');
           assert(sidebar.includes('@media(min-width:1101px)') && sidebar.includes('@media(max-width:1100px)') && sidebar.includes('html[dir="ltr"].sidebar-js-ready'), 'Desktop/mobile or LTR sidebar positioning is incomplete.');
           assert(responsive.includes('Navigation Redesign v5') && responsive.includes('#workspaceSidebar>.workspace-card') && responsive.includes('--nav-blue:#D4193C'), 'Premium sidebar redesign styles are missing.');
           assert(responsive.includes('#workspaceSidebar>.workspace-card{display:block!important}'), 'Desktop workspace card must remain vertically stacked.');
-          assert(worker.includes("'./button-system.css'"), 'Button stylesheet missing from offline app shell.');
-          assert(worker.includes("'./production-studio-pro.js'"), 'Production PRO module missing from offline app shell.');
-          assert(worker.includes("'./production-studio-pro.css'"), 'Production PRO styles missing from offline app shell.');
-          assert(worker.includes("'./content-pack-pro.js'"), 'Content pack module missing from offline app shell.');
-          assert(worker.includes("'./library-center.js'"), 'Library center module missing from offline app shell.');
+          assert(hasCachedAsset('button-system.css'), 'Button stylesheet missing from offline app shell.');
+          assert(hasCachedAsset('production-studio-pro.js'), 'Production PRO module missing from offline app shell.');
+          assert(hasCachedAsset('production-studio-pro.css'), 'Production PRO styles missing from offline app shell.');
+          assert(hasCachedAsset('content-pack-pro.js'), 'Content pack module missing from offline app shell.');
+          assert(hasCachedAsset('library-center.js'), 'Library center module missing from offline app shell.');
           assert(workspace.includes('home-tools-directory') && workspace.includes('homeRecentProjects'), 'Visible tool directory or recent production projects is missing.');
           assert(workspace.includes('id="view-production"') && workspace.includes('prod-startup-fallback'), 'Production Studio must have a stable HTML mount point instead of an empty route.');
           assert(workspace.includes('PROD-') && workspace.includes('prodLoadRetry') && workspace.includes("window.__entelaqtakProductionStudioStatus==='ready'"), 'Production Studio must expose a useful fallback when its module fails to load.');
-          assert(worker.includes("'./language.js'"), 'Language module missing from offline app shell.');
+          assert(hasCachedAsset('language.js'), 'Language module missing from offline app shell.');
           console.log('Workspace state identity, platform event bindings, and offline cache checks passed.');
           NODE
       - name: Audit Cherry Cola theme consistency and button states
