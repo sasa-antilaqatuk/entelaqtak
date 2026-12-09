@@ -31,7 +31,9 @@
         if (!Array.isArray(initial[key])) initial[key] = [];
       });
       if (!isObject(initial.challenge)) initial.challenge = { completed: [] };
-      if (!Array.isArray(initial.challenge.completed)) initial.challenge.completed = [];
+      const legacyChallengeDays = Array.from({ length: 30 }, (_, index) => initial.challenge[index] === true ? index + 1 : null).filter(Boolean);
+      const savedChallengeDays = Array.isArray(initial.challenge.completed) ? initial.challenge.completed.map(Number).filter(day => Number.isInteger(day) && day >= 1 && day <= 30) : [];
+      initial.challenge.completed = Array.from(new Set([...legacyChallengeDays, ...savedChallengeDays])).sort((a, b) => a - b);
       if (!isObject(initial.settings)) initial.settings = { aiMode: 'remote' };
       if (!isObject(initial.lastAiResults)) initial.lastAiResults = {};
       return initial;
@@ -287,7 +289,7 @@
       '<div class="record-card"><div><h3>03 · الإنتاج والمونتاج</h3><p>تسجيل الصوت وتجهيز اللقطات وترتيب المونتاج.</p></div><span class="tag">تنفيذ</span></div>' +
       '<div class="record-card"><div><h3>04 · النشر والمتابعة</h3><p>الصورة والعنوان والوصف وموعد النشر ومراجعة النتائج.</p></div><span class="tag">نشر</span></div></div></section></div>' +
       '<section class="panel" style="margin-top:14px"><div class="panel-head"><h2>مشاريعك</h2><small>' + list.length + ' مشروع</small></div>' +
-      (list.length ? '<div class="record-list">' + list.map(item => recordCard(item.title, item.brief || ('موعد التسليم: ' + formatDate(item.due)), item.status || 'قيد التنفيذ', 'productionProjects', item.id)).join('') + '</div>' :
+      (list.length ? '<div class="record-list">' + list.map(item => recordCard(item.title || item.topic, item.brief || item.researchText || item.script || ('موعد التسليم: ' + formatDate(item.due)), item.status || stageLabel(item.stage), 'productionProjects', item.id)).join('') + '</div>' :
         '<div class="empty-state"><strong>مفيش مشاريع مضافة</strong>أنشئ مشروعك الأول وابدأ متابعة خطواته.</div>') + '</section>';
   }
 
@@ -333,6 +335,10 @@
       '<section class="panel"><div class="panel-head"><h2>مواعيدك</h2><small>' + list.length + ' موعد</small></div>' +
       (list.length ? '<div class="record-list">' + list.map(item => recordCard(item.title, formatDate(item.date), statusLabel(item.status) + ' · ' + (item.platform || ''), 'posts', item.id)).join('') + '</div>' :
         '<div class="empty-state"><strong>تقويمك فاضي حاليًا</strong>أضف أول موعد نشر علشان تبدأ التخطيط.</div>') + '</section></div>';
+  }
+
+  function stageLabel(stage) {
+    return ({ brief: 'الفكرة', research: 'البحث', script: 'السكريبت', edit: 'المونتاج', publish: 'النشر' })[stage] || 'قيد التنفيذ';
   }
 
   function statusLabel(status) {
@@ -803,6 +809,9 @@
     const item = {
       id: makeId(),
       title: value('projectTitle'),
+      topic: value('projectTitle'),
+      kind: 'production_project',
+      stage: 'brief',
       platform: value('projectPlatform'),
       due: value('projectDue'),
       brief: value('projectBrief'),
