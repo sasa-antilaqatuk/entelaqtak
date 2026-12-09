@@ -1,16 +1,20 @@
 {
   "id": "./",
-  "name": "انطلاقتك — استوديو صُنّاع المحتوى",
+  "name": "انطلاقتك — مساحة عمل صُنّاع المحتوى",
   "short_name": "انطلاقتك",
-  "description": "مساحة عربية لتخطيط المحتوى وكتابته وتصميم الصور المصغّرة ومتابعة الأداء.",
+  "description": "مساحة عربية لتخطيط المحتوى وكتابة السكريبتات وتجهيز الإنتاج وتنظيم النشر.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./workspace.html",
+  "start_url": "./workspace-v2.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#2B010B",
-  "theme_color": "#2B010B",
-  "categories": ["business", "productivity", "utilities"],
+  "background_color": "#0b0e13",
+  "theme_color": "#0b0e13",
+  "categories": [
+    "business",
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "./app-icon.svg",
