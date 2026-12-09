@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0e13">
+  <meta name="description" content="مساحة عمل انطلاقتك لصناعة المحتوى: أفكار وسكريبتات واستوديو إنتاج وتقويم نشر ومتابعة أداء.">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>انطلاقتك | مساحة العمل</title>
+  <link rel="canonical" href="https://sasa-antilaqatuk.github.io/entelaqtak/workspace-v2.html">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./entelaqtak-v2.css?v=20261209-1">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar" id="appSidebar" aria-label="القائمة الرئيسية">
+      <a class="brand" href="./index.html" aria-label="العودة إلى الرئيسية">
+        <span class="brand-mark">ن</span>
+        <span class="brand-copy"><strong>انطلاقتك</strong><small>استوديو صُنّاع المحتوى</small></span>
+      </a>
+
+      <div class="sidebar-caption">مساحة العمل</div>
+      <nav class="app-nav" aria-label="أدوات مساحة العمل">
+        <button class="active" data-view="home"><span class="nav-icon">⌂</span>الرئيسية</button>
+        <button data-view="ideas"><span class="nav-icon">✧</span>أفكار المحتوى</button>
+        <button data-view="script"><span class="nav-icon">✍</span>كاتب السكريبت</button>
+        <button data-view="studio"><span class="nav-icon">▧</span>استوديو المحتوى</button>
+        <button data-view="production"><span class="nav-icon">◈</span>استوديو الإنتاج</button>
+        <button data-view="repurpose"><span class="nav-icon">⟳</span>إعادة تدوير المحتوى</button>
+        <button data-view="titles"><span class="nav-icon">▣</span>العناوين والصورة</button>
+        <button data-view="seo"><span class="nav-icon">⌕</span>مساعد SEO</button>
+      </nav>
+
+      <div class="sidebar-caption">التخطيط والتحليل</div>
+      <nav class="app-nav" aria-label="أدوات التخطيط">
+        <button data-view="calendar"><span class="nav-icon">▦</span>تقويم النشر</button>
+        <button data-view="analytics"><span class="nav-icon">⌁</span>متابعة الأداء</button>
+        <button data-view="challenge"><span class="nav-icon">30</span>تحدي 30 يوم</button>
+      </nav>
+
+      <div class="sidebar-caption">الحساب</div>
+      <nav class="app-nav" aria-label="إعدادات الحساب">
+        <button data-view="settings"><span class="nav-icon">⚙</span>الإعدادات والبيانات</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <strong>مساحتك، شغلك، وقرارك.</strong>
+        <span>بياناتك تُحفظ محليًا. سجّل الدخول من الإعدادات لتفعيل المزامنة السحابية بين أجهزتك.</span>
+      </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <main class="main-area">
+      <header class="app-topbar">
+        <div class="topbar-heading">
+          <button class="icon-btn" id="menuButton" type="button" aria-label="فتح القائمة" aria-controls="appSidebar">☰</button>
+          <div>
+            <div class="page-breadcrumb">انطلاقتك / مساحة العمل</div>
+            <div class="page-title" id="pageTitle">الرئيسية</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <span class="sync-pill">حفظ تلقائي</span>
+          <span class="account-pill" id="accountBadge"><span class="status-dot" style="background:var(--amber)"></span> حفظ على الجهاز</span>
+        </div>
+      </header>
+
+      <section id="viewRoot" aria-live="polite" aria-busy="false"></section>
+    </main>
+  </div>
+
+  <nav class="mobile-nav" aria-label="التنقل السريع">
+    <button class="mobile-nav-item active" data-view="home"><span>⌂</span>الرئيسية</button>
+    <button class="mobile-nav-item" data-view="ideas"><span>✧</span>الأفكار</button>
+    <button class="mobile-nav-item" data-view="production"><span>◈</span>الإنتاج</button>
+    <button class="mobile-nav-item" data-view="calendar"><span>▦</span>التقويم</button>
+    <button class="mobile-nav-item" data-view="settings"><span>⚙</span>حسابي</button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./entelaqtak-v2.js?v=20261209-1" defer></script>
+  <script>if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(error => console.warn('Offline support is unavailable:', error))); }</script>
+</body>
+</html>
