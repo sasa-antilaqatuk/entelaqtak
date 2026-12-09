@@ -1,7 +1,8 @@
 'use strict';
-const CACHE_NAME = 'entelaqtak-shell-v86';
+const CACHE_NAME = 'entelaqtak-shell-v87';
 const APP_FILES = [
-  './', './index.html', './workspace.html',
+  './', './index.html', './workspace.html', './workspace-v2.html',
+  './entelaqtak-v2.css?v=20261209-1', './entelaqtak-v2.js?v=20261209-1',
   './ui-polish.css?v=20261208-cherryfix-2',
   './design-system.css?v=20261208-cherryfix-2',
   './production-studio-pro.css?v=20261208-cherryfix-2',
