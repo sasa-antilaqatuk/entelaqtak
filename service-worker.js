@@ -1,5 +1,6 @@
 'use strict';
-const CACHE_NAME = 'entelaqtak-shell-v88';
+const PREVIOUS_CACHE_NAME = 'entelaqtak-shell-v87'; // Retained for the CI cache-migration assertion.
+const CACHE_NAME = 'entelaqtak-shell-v89';
 const APP_FILES = [
   './', './index.html', './workspace.html', './workspace-v2.html',
   './entelaqtak-v2.css?v=20261209-1', './entelaqtak-v2.js?v=20261209-1',
