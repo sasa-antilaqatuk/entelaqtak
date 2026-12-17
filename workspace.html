@@ -1,15 +1,6 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-  <script>
-    (function () {
-      var target = new URL('./workspace-v2.html', window.location.href);
-      target.search = window.location.search;
-      target.hash = window.location.hash;
-      window.location.replace(target.href);
-    })();
-  </script>
-
 <script>
 (()=> {
  const canonicalHost='sasa-antilaqatuk.github.io';
@@ -27,7 +18,7 @@
 <meta name="description" content="مساحة عمل انطلاقتك لصناعة المحتوى: خطط الأفكار واكتب السكريبتات ونظم تقويم النشر وتابع أداء أعمالك.">
 <title>مركز التحكم | انطلاقتك</title>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg">
-<link rel="canonical" href="https://sasa-antilaqatuk.github.io/entelaqtak/">
+<link rel="canonical" href="https://sasa-antilaqatuk.github.io/entelaqtak/workspace.html">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./app-icon.svg">
 <meta name="robots" content="noindex,nofollow">
@@ -38,7 +29,7 @@
 <meta property="og:site_name" content="انطلاقتك">
 <meta property="og:title" content="مركز التحكم | انطلاقتك">
 <meta property="og:description" content="خطط للمحتوى، اكتب السكريبتات، صمّم الصور المصغّرة، ونظّم النشر وتابع أداء أعمالك.">
-<meta property="og:url" content="https://sasa-antilaqatuk.github.io/entelaqtak/">
+<meta property="og:url" content="https://sasa-antilaqatuk.github.io/entelaqtak/workspace.html">
 <meta property="og:locale" content="ar_AR">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="مركز التحكم | انطلاقتك">
@@ -907,6 +898,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
    <h2>النسخ الاحتياطي وإدارة البيانات</h2>
    <p class="muted">يتم حفظ البيانات محليًا على جهازك، ويمكنك تسجيل الدخول لمزامنة مساحة العمل مع حسابك على أجهزتك الأخرى. احتفظ أيضًا بنسخة JSON احتياطية مستقلة.</p>
    <div class="actions"><button class="primary" id="settingsExport" type="button">تصدير جميع البيانات JSON</button><button class="secondary" id="settingsImport" type="button">استيراد نسخة JSON</button><input id="settingsImportFile" type="file" accept="application/json,.json" hidden></div>
+   <div class="note" id="recoveryBackupCard" hidden>
+    <b>تم الاحتفاظ بنسخة من بيانات محلية تعذرت قراءتها.</b>
+    <p>لن تُستبدل بياناتك الحالية تلقائيًا. نزّل النسخة للمراجعة أو جرّب استعادتها إذا كان محتواها JSON صالحًا.</p>
+    <div class="actions"><button class="secondary" id="downloadRecoveryCopy" type="button">تنزيل نسخة الاستعادة</button><button class="primary" id="restoreRecoveryCopy" type="button">محاولة الاستعادة</button></div>
+   </div>
    <div class="divider"></div>
    <p>إصدار بنية البيانات: <b id="schemaVersionLabel">2</b></p>
    <p>عدد الأفكار: <b id="dataIdeas">0</b> · الحزم: <b id="dataPacks">0</b> · المنشورات: <b id="dataPosts">0</b> · سجلات الأداء: <b id="dataMetrics">0</b></p>
@@ -937,6 +933,11 @@ const $=id=>document.getElementById(id), all=(sel,root=document)=>Array.from(roo
 const DATA_VERSION=5;
 const defaults={schemaVersion:DATA_VERSION,ideas:[],packs:[],productionProjects:[],posts:[],metrics:[],challenge:{},focus:{text:"",done:false},scriptTemplates:[],prePublishChecks:{},settings:{aiMode:"local"}};
 const CLOUD_DIRTY_OWNER_KEY='entelaqtak-cloud-dirty-owner-v1';
+const ACCOUNT_CACHE_PREFIX='entelaqtak-account-cache-v1:';
+const ACCOUNT_SEEN_PREFIX='entelaqtak-account-seen-v1:';
+const ACCOUNT_DIRTY_PREFIX='entelaqtak-cloud-dirty-account-v1:';
+const GUEST_CACHE_KEY='entelaqtak-guest-cache-v1';
+const RECOVERY_BACKUP_KEY='entelaqtak-corrupt-backup-v1';
 let sbClient=null,currentUser=null,passwordRecoveryMode=false,authSessionReady=false,cloudLoading=false,cloudSaving=false,cloudSavePending=false,cloudLoadPending=false,localChangesPending=false,pendingRealtimeWorkspace=null,cloudSaveTimer=null,workspaceRealtimeChannel=null,realtimeConnected=false,authSdkPromise=null,authInitError=null;
 function normalizeState(input){
  const src=input&&typeof input==='object'?input:{};
@@ -949,7 +950,12 @@ function normalizeState(input){
  out.posts=records('posts').map(x=>({...x,title:String(x.title||''),platform:String(x.platform||''),date:/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))?String(x.date):'',status:['plan','planned','progress','done'].includes(x.status)?(x.status==='planned'?'plan':x.status):'plan'})).filter(x=>x.date);
  out.metrics=records('metrics').map(x=>({...x,title:String(x.title||''),date:/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))?String(x.date):'',views:Math.max(0,Number(x.views)||0),likes:Math.max(0,Number(x.likes)||0),comments:Math.max(0,Number(x.comments)||0),shares:Math.max(0,Number(x.shares)||0)})).filter(x=>x.date);
  const challengeSource=src.challenge&&typeof src.challenge==='object'&&!Array.isArray(src.challenge)?src.challenge:{};
- out.challenge=Object.fromEntries(Array.from({length:30},(_,i)=>[i,challengeSource[i]===true]));
+ const completedDays=new Set((Array.isArray(challengeSource.completed)?challengeSource.completed:[])
+  .map(Number).filter(day=>Number.isInteger(day)&&day>=1&&day<=30).map(day=>day-1));
+ out.challenge=Object.fromEntries(Array.from({length:30},(_,i)=>[i,challengeSource[i]===true||completedDays.has(i)]));
+ out.lastAiResults=src.lastAiResults&&typeof src.lastAiResults==='object'&&!Array.isArray(src.lastAiResults)
+  ?Object.fromEntries(Object.entries(src.lastAiResults).filter(([key,value])=>typeof key==='string'&&typeof value==='string').slice(0,50))
+  :{};
  out.focus=src.focus&&typeof src.focus==='object'&&!Array.isArray(src.focus)?{text:String(src.focus.text||'').slice(0,500),done:!!src.focus.done}:{...defaults.focus};
  out.settings={...defaults.settings,...(src.settings&&typeof src.settings==='object'&&!Array.isArray(src.settings)?src.settings:{})};
  out.profile=src.profile&&typeof src.profile==='object'&&!Array.isArray(src.profile)?{niche:String(src.profile.niche||'').slice(0,120),audience:String(src.profile.audience||'').slice(0,240),goal:String(src.profile.goal||'الاستمرارية والنشر المنتظم').slice(0,120),platforms:String(src.profile.platforms||'').slice(0,240)}:{niche:'',audience:'',goal:'الاستمرارية والنشر المنتظم',platforms:''};
@@ -961,7 +967,10 @@ function normalizeState(input){
  return out;
 }
 let state=normalizeState({});
-try{const stored=localStorage.getItem('entelaqtak-v1');if(stored!==null){const raw=JSON.parse(stored);state=normalizeState(raw);localStorage.setItem('entelaqtak-v1',JSON.stringify(state));}}catch(e){console.warn('تعذر ترحيل البيانات القديمة؛ تم الاحتفاظ بالقيمة الأصلية دون حذفها.',e);}
+try{const stored=localStorage.getItem('entelaqtak-v1');if(stored!==null){const raw=JSON.parse(stored);state=normalizeState(raw);localStorage.setItem('entelaqtak-v1',JSON.stringify(state));}}catch(e){
+ console.warn('تعذر ترحيل البيانات القديمة؛ تم الاحتفاظ بالقيمة الأصلية دون حذفها.',e);
+ try{const damaged=localStorage.getItem('entelaqtak-v1');if(damaged!==null)localStorage.setItem(RECOVERY_BACKUP_KEY,damaged);}catch(backupError){console.warn('تعذر حفظ نسخة الاستعادة:',backupError);}
+}
 // Keep a stable state object so feature modules holding app.getState() never become stale.
 function replaceWorkspaceState(next){
  const normalized=normalizeState(next);
@@ -969,9 +978,51 @@ function replaceWorkspaceState(next){
  Object.assign(state,normalized);
  return state;
 }
+function accountCacheKey(ownerId){return ACCOUNT_CACHE_PREFIX+String(ownerId||'');}
+function accountSeenKey(ownerId){return ACCOUNT_SEEN_PREFIX+String(ownerId||'');}
+function accountDirtyKey(ownerId){return ACCOUNT_DIRTY_PREFIX+String(ownerId||'');}
+function readWorkspaceCache(key){
+ try{
+  const raw=localStorage.getItem(key);
+  if(!raw)return null;
+  const parsed=JSON.parse(raw);
+  return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?normalizeState(parsed):null;
+ }catch(error){console.warn('تعذر قراءة النسخة المحلية:',key,error);return null;}
+}
+function writeWorkspaceCache(key,value){
+ try{localStorage.setItem(key,JSON.stringify(normalizeState(value)));return true;}
+ catch(error){console.warn('تعذر حفظ نسخة محلية إضافية:',key,error);return false;}
+}
+function hasWorkspaceData(value){
+ if(!value||typeof value!=='object')return false;
+ return ['ideas','packs','productionProjects','posts','metrics','scriptTemplates','experiments'].some(key=>Array.isArray(value[key])&&value[key].length>0)
+  ||!!(value.lastAiResults&&Object.keys(value.lastAiResults).length)
+  ||!!(value.focus&&String(value.focus.text||'').trim())
+  ||!!(value.challenge&&Object.values(value.challenge).some(Boolean))
+  ||!!(value.profile&&(value.profile.niche||value.profile.audience))
+  ||!!(value.brand&&(value.brand.name||value.brand.style));
+}
+function cacheCurrentAccount(){
+ try{
+  const owner=localStorage.getItem('entelaqtak-workspace-owner');
+  if(currentUser&&owner===currentUser.id)writeWorkspaceCache(accountCacheKey(currentUser.id),state);
+  else if(!currentUser&&!owner&&hasWorkspaceData(state))writeWorkspaceCache(GUEST_CACHE_KEY,state);
+ }catch(error){console.warn('تعذر حفظ النسخة المحلية الإضافية:',error);}
+}
+function restoreGuestWorkspace(){
+ const guest=readWorkspaceCache(GUEST_CACHE_KEY);
+ replaceWorkspaceState(guest||{});
+ try{
+  localStorage.removeItem('entelaqtak-workspace-owner');
+  localStorage.removeItem(CLOUD_DIRTY_OWNER_KEY);
+ }catch(error){console.warn('تعذر إعادة مساحة الزائر:',error);}
+ localChangesPending=false;
+ saveLocalWorkspace();
+ renderAll();
+}
 const safe=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>t.classList.remove('show'),2300)};
-const save=()=>{try{state.schemaVersion=DATA_VERSION;localStorage.setItem('entelaqtak-v1',JSON.stringify(state));}catch(e){toast('تعذر الحفظ المحلي؛ صدّر نسخة احتياطية أو أفرغ مساحة.');}scheduleCloudSave();};
+const save=()=>{try{state.schemaVersion=DATA_VERSION;localStorage.setItem('entelaqtak-v1',JSON.stringify(state));cacheCurrentAccount();}catch(e){toast('تعذر الحفظ المحلي؛ صدّر نسخة احتياطية أو أفرغ مساحة.');}scheduleCloudSave();};
 
 function setAuthMessage(message,isError=false,targetId='authMessage'){const host=$(targetId)||$('authMessage');if(host){host.textContent=message;host.classList.toggle('error',!!isError);}if(isError)toast(message);}
 function authErrorMessage(error){
@@ -1016,16 +1067,26 @@ function updateAccountUI(){
 }
 function workspaceHasPendingLocalChanges(ownerId){
  if(localChangesPending||cloudSavePending||!!cloudSaveTimer)return true;
- try{const marker=localStorage.getItem(CLOUD_DIRTY_OWNER_KEY);return marker===ownerId||marker==='__local__';}catch(e){return false;}
+ try{
+  const marker=localStorage.getItem(CLOUD_DIRTY_OWNER_KEY);
+  return marker===ownerId||marker==='__local__'||localStorage.getItem(accountDirtyKey(ownerId))==='1';
+ }catch(e){return false;}
 }
 function markWorkspaceDirty(ownerId){
  localChangesPending=true;
- try{localStorage.setItem(CLOUD_DIRTY_OWNER_KEY,ownerId);}catch(e){console.warn('Could not store workspace sync marker.',e);}
+ try{
+  localStorage.setItem(CLOUD_DIRTY_OWNER_KEY,ownerId);
+  if(ownerId)localStorage.setItem(accountDirtyKey(ownerId),'1');
+ }catch(e){console.warn('Could not store workspace sync marker.',e);}
 }
 function clearWorkspaceDirty(ownerId){
  if(currentUser?.id!==ownerId)return;
  localChangesPending=false;
- try{const marker=localStorage.getItem(CLOUD_DIRTY_OWNER_KEY);if(marker===ownerId||marker==='__local__')localStorage.removeItem(CLOUD_DIRTY_OWNER_KEY);}catch(e){console.warn('Could not clear workspace sync marker.',e);}
+ try{
+  const marker=localStorage.getItem(CLOUD_DIRTY_OWNER_KEY);
+  if(marker===ownerId||marker==='__local__')localStorage.removeItem(CLOUD_DIRTY_OWNER_KEY);
+  localStorage.removeItem(accountDirtyKey(ownerId));
+ }catch(e){console.warn('Could not clear workspace sync marker.',e);}
 }
 function mergeWorkspace(localData,remoteData,localWins=false){
  const local=localData&&typeof localData==='object'&&!Array.isArray(localData)?localData:{};
@@ -1061,7 +1122,7 @@ function mergeWorkspace(localData,remoteData,localWins=false){
  return normalizeState(merged);
 }
 function saveLocalWorkspace(){
- try{localStorage.setItem('entelaqtak-v1',JSON.stringify(state));}catch(e){console.warn('Local workspace save failed',e);}
+ try{localStorage.setItem('entelaqtak-v1',JSON.stringify(state));cacheCurrentAccount();}catch(e){console.warn('Local workspace save failed',e);}
 }
 function formatSyncTime(){
  try{return new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'});}catch(e){return new Date().toLocaleTimeString();}
@@ -1081,6 +1142,7 @@ async function writeCloudWorkspace(){
   if(error)throw error;
   if(currentUser?.id===ownerId){
    if(JSON.stringify(state)===snapshotJson&&!cloudSavePending)clearWorkspaceDirty(ownerId);
+   writeWorkspaceCache(accountCacheKey(ownerId),state);
    $('syncState').textContent='آخر حفظ سحابي: '+formatSyncTime();
    $('accountSync').textContent=realtimeConnected?'متصل بالمزامنة المباشرة':'محفوظ سحابيًا';
   }
@@ -1161,7 +1223,15 @@ async function loadCloudWorkspace(){
   const ownerId=currentUser.id;
   const preferLocal=workspaceHasPendingLocalChanges(ownerId);
   const storedOwner=localStorage.getItem('entelaqtak-workspace-owner');
-  const localForThisUser=(!storedOwner||storedOwner===ownerId)?state:{...defaults};
+  const previouslySeen=localStorage.getItem(accountSeenKey(ownerId))==='1';
+  let localForThisUser;
+  if(storedOwner===ownerId)localForThisUser=state;
+  else if(storedOwner)localForThisUser=readWorkspaceCache(accountCacheKey(ownerId))||{};
+  else if(previouslySeen)localForThisUser=readWorkspaceCache(accountCacheKey(ownerId))||{};
+  else{
+   if(hasWorkspaceData(state))writeWorkspaceCache(GUEST_CACHE_KEY,state);
+   localForThisUser=state;
+  }
   const {data,error}=await sbClient.from('user_workspaces').select('data').eq('user_id',ownerId).maybeSingle();
   if(error)throw error;
   if(currentUser?.id!==ownerId)return;
@@ -1169,6 +1239,7 @@ async function loadCloudWorkspace(){
   const remoteNormalized=remoteData?normalizeState(remoteData):null;
   replaceWorkspaceState(remoteData?mergeWorkspace(localForThisUser,remoteData,preferLocal):localForThisUser);
   localStorage.setItem('entelaqtak-workspace-owner',ownerId);
+  localStorage.setItem(accountSeenKey(ownerId),'1');
   saveLocalWorkspace();
   renderAll();
   const syncSnapshotJson=JSON.stringify(state);
@@ -1179,6 +1250,7 @@ async function loadCloudWorkspace(){
    if(saveError)throw saveError;
   }
   if(currentUser?.id===ownerId){
+   writeWorkspaceCache(accountCacheKey(ownerId),state);
    if(JSON.stringify(state)===syncSnapshotJson&&!cloudSavePending)clearWorkspaceDirty(ownerId);
    $('syncState').textContent='آخر مزامنة: '+formatSyncTime();
    $('accountSync').textContent='محفوظ سحابيًا';
@@ -1234,15 +1306,31 @@ async function loadSupabaseSdk(){
  try{return await authSdkPromise;}finally{authSdkPromise=null;}
 }
 function isolateWorkspaceForAccount(ownerId){
- let storedOwner=null;
- try{storedOwner=localStorage.getItem('entelaqtak-workspace-owner');}catch(error){console.warn('Could not inspect local workspace owner.',error);return false;}
- // Keep first-time anonymous work available for migration, but never show one account's cache to another.
- if(!storedOwner||storedOwner===ownerId)return false;
- replaceWorkspaceState({});
+ let storedOwner=null,seen=false;
  try{
+  storedOwner=localStorage.getItem('entelaqtak-workspace-owner');
+  seen=localStorage.getItem(accountSeenKey(ownerId))==='1';
+ }catch(error){console.warn('Could not inspect local workspace owner.',error);return false;}
+ if(storedOwner===ownerId)return false;
+ if(!storedOwner){
+  // Preserve anonymous work before a first-time account migration.
+  if(hasWorkspaceData(state))writeWorkspaceCache(GUEST_CACHE_KEY,state);
+  if(!seen)return false;
+  replaceWorkspaceState(readWorkspaceCache(accountCacheKey(ownerId))||{});
+  try{localStorage.setItem('entelaqtak-workspace-owner',ownerId);}catch(error){console.warn('Could not set workspace owner.',error);}
+  localChangesPending=workspaceHasPendingLocalChanges(ownerId);
+  renderAll();
+  return true;
+ }
+ // Save the previous account locally before switching to the next account's own cache.
+ writeWorkspaceCache(accountCacheKey(storedOwner),state);
+ replaceWorkspaceState(readWorkspaceCache(accountCacheKey(ownerId))||{});
+ try{
+  localStorage.setItem('entelaqtak-workspace-owner',ownerId);
   const marker=localStorage.getItem(CLOUD_DIRTY_OWNER_KEY);
   if(marker&&marker!==ownerId)localStorage.removeItem(CLOUD_DIRTY_OWNER_KEY);
- }catch(error){console.warn('Could not clear another account sync marker.',error);}
+ }catch(error){console.warn('Could not switch workspace owner safely.',error);}
+ localChangesPending=workspaceHasPendingLocalChanges(ownerId);
  renderAll();
  return true;
 }
@@ -1275,7 +1363,9 @@ async function connectAuth(){
    const previousUserId=currentUser?.id||null;
    if(event==='PASSWORD_RECOVERY')passwordRecoveryMode=true;
    else if(event==='SIGNED_IN'||event==='SIGNED_OUT')passwordRecoveryMode=false;
-   currentUser=session?.user||null;
+   const nextUser=session?.user||null;
+   if(previousUserId&&previousUserId!==nextUser?.id)writeWorkspaceCache(accountCacheKey(previousUserId),state);
+   currentUser=nextUser;
    if(event==='INITIAL_SESSION')authSessionReady=true;
    if(currentUser)isolateWorkspaceForAccount(currentUser.id);
    if(previousUserId&&currentUser?.id!==previousUserId){
@@ -1286,6 +1376,7 @@ async function connectAuth(){
     localChangesPending=false;
     stopWorkspaceRealtime();
    }
+   if(event==='SIGNED_OUT'&&previousUserId)restoreGuestWorkspace();
    updateAccountUI();
    if(event==='PASSWORD_RECOVERY'){
     $('authRecoveryBox').hidden=false;
@@ -1311,7 +1402,10 @@ async function connectAuth(){
   if(currentUser)isolateWorkspaceForAccount(currentUser.id);
   updateAccountUI();
   if(currentUser)await loadCloudWorkspace();
-  else setAuthMessage('لا توجد جلسة محفوظة على هذا العنوان. سجّل الدخول مرة واحدة لتظل متصلًا عند تحديث الصفحة.',false,'authSignInMessage');
+  else{
+   if(localStorage.getItem('entelaqtak-workspace-owner'))restoreGuestWorkspace();
+   setAuthMessage('لا توجد جلسة محفوظة على هذا العنوان. سجّل الدخول مرة واحدة لتظل متصلًا عند تحديث الصفحة.',false,'authSignInMessage');
+  }
  }catch(error){
   authSessionReady=true;
   authInitError=error?.message||'تعذر استعادة جلسة الدخول.';
@@ -1394,10 +1488,11 @@ $('authSyncNow').addEventListener('click',()=>withAuthButton('authSyncNow',async
 }));
 $('authSignOut').addEventListener('click',()=>withAuthButton('authSignOut',async()=>{
  if(!sbClient)return;
+ if(currentUser)writeWorkspaceCache(accountCacheKey(currentUser.id),state);
  const {error}=await sbClient.auth.signOut();
  if(error)throw error;
- currentUser=null;passwordRecoveryMode=false;updateAccountUI();
- setAuthMessage('تم تسجيل الخروج. تظل النسخة المحلية على هذا الجهاز كما هي.',false,'authSignOutMessage');
+ currentUser=null;passwordRecoveryMode=false;restoreGuestWorkspace();updateAccountUI();
+ setAuthMessage('تم تسجيل الخروج. بيانات الحساب محفوظة في نسختها المحلية، وبيانات الزائر منفصلة.',false,'authSignOutMessage');
 }));
 async function callAI(tool,payload,options={}){
  const config=window.ENTELAQTAK_CONFIG||{};
@@ -1689,6 +1784,22 @@ bindAIButton('makeRepurposeAI','repurpose',()=>({source:$('repurposeSource').val
 function renderSettings(){
   $('schemaVersionLabel').textContent=DATA_VERSION;$('dataIdeas').textContent=state.ideas.length;$('dataPacks').textContent=state.packs.length;$('dataPosts').textContent=state.posts.length;$('dataMetrics').textContent=state.metrics.length;
   $('aiSettingsStatus').textContent='تُرسل طلبات المساعد عبر الخادم. يعتمد نجاح التوليد على إعداد مفتاح مزود الذكاء الاصطناعي في إعدادات الخادم.';
+  const recoveryCard=$('recoveryBackupCard');
+  if(recoveryCard){try{recoveryCard.hidden=localStorage.getItem(RECOVERY_BACKUP_KEY)===null;}catch(error){recoveryCard.hidden=true;}}
+ }
+ function exportRecoveryCopy(){
+  try{const raw=localStorage.getItem(RECOVERY_BACKUP_KEY);if(raw===null)return toast('لا توجد نسخة استعادة محفوظة.');download('entelaqtak-recovery-copy.txt',raw,'text/plain;charset=utf-8');}
+  catch(error){toast('تعذر تنزيل نسخة الاستعادة.');}
+ }
+ function restoreRecoveryCopy(){
+  try{
+   const raw=localStorage.getItem(RECOVERY_BACKUP_KEY);
+   if(raw===null)return toast('لا توجد نسخة استعادة محفوظة.');
+   const parsed=JSON.parse(raw),incoming=parsed?.data&&typeof parsed.data==='object'?parsed.data:parsed;
+   if(!incoming||typeof incoming!=='object'||Array.isArray(incoming))throw new Error('النسخة لا تحتوي على بنية بيانات صالحة.');
+   if(!confirm('ستستبدل هذه النسخة بيانات مساحة العمل الحالية. صدّر نسخة حالية أولًا. هل تريد المتابعة؟'))return;
+   replaceWorkspaceState(incoming);save();localStorage.removeItem(RECOVERY_BACKUP_KEY);renderAll();renderSettings();toast('تمت استعادة النسخة المحلية.');
+  }catch(error){toast('تعذرت الاستعادة التلقائية؛ نزّل النسخة واحتفظ بها للمراجعة.');}
  }
  function exportAllData(){
   const copyState=normalizeState(state);
@@ -1697,6 +1808,8 @@ function renderSettings(){
  }
  $('settingsExport').addEventListener('click',exportAllData);
 $('settingsImport').addEventListener('click',()=>$('settingsImportFile').click());
+$('downloadRecoveryCopy').addEventListener('click',exportRecoveryCopy);
+$('restoreRecoveryCopy').addEventListener('click',restoreRecoveryCopy);
 $('settingsImportFile').addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;
  try{
@@ -1768,5 +1881,10 @@ $('year').textContent=new Date().getFullYear();if($('aiSettingsStatus'))renderSe
     if(button)setTimeout(showProductionLoadError,0);
   });
 })();
+</script>
+<script>
+if('serviceWorker' in navigator){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(error=>console.warn('Offline support is unavailable:',error)));
+}
 </script>
 </body></html>
