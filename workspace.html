@@ -981,6 +981,10 @@ function replaceWorkspaceState(next){
 function accountCacheKey(ownerId){return ACCOUNT_CACHE_PREFIX+String(ownerId||'');}
 function accountSeenKey(ownerId){return ACCOUNT_SEEN_PREFIX+String(ownerId||'');}
 function accountDirtyKey(ownerId){return ACCOUNT_DIRTY_PREFIX+String(ownerId||'');}
+function isAccountWorkspaceDirty(ownerId){
+ try{return localStorage.getItem(accountDirtyKey(ownerId))==='1'||localStorage.getItem(CLOUD_DIRTY_OWNER_KEY)===ownerId;}
+ catch(error){console.warn('تعذر قراءة حالة مزامنة الحساب:',error);return false;}
+}
 function readWorkspaceCache(key){
  try{
   const raw=localStorage.getItem(key);
@@ -1222,8 +1226,8 @@ async function loadCloudWorkspace(){
  try{
   const ownerId=currentUser.id;
   const preferLocal=workspaceHasPendingLocalChanges(ownerId);
-  const storedOwner=localStorage.getItem('entelaqtak-workspace-owner');
-  const previouslySeen=localStorage.getItem(accountSeenKey(ownerId))==='1';
+  const storedOwner=(()=>{try{return localStorage.getItem('entelaqtak-workspace-owner');}catch(error){console.warn('تعذر قراءة مالك مساحة العمل:',error);return null;}})();
+  const previouslySeen=(()=>{try{return localStorage.getItem(accountSeenKey(ownerId))==='1';}catch(error){console.warn('تعذر قراءة علامة الحساب:',error);return false;}})();
   let localForThisUser;
   if(storedOwner===ownerId)localForThisUser=state;
   else if(storedOwner)localForThisUser=readWorkspaceCache(accountCacheKey(ownerId))||{};
@@ -1238,8 +1242,10 @@ async function loadCloudWorkspace(){
   const remoteData=data?.data&&typeof data.data==='object'&&!Array.isArray(data.data)?data.data:null;
   const remoteNormalized=remoteData?normalizeState(remoteData):null;
   replaceWorkspaceState(remoteData?mergeWorkspace(localForThisUser,remoteData,preferLocal):localForThisUser);
-  localStorage.setItem('entelaqtak-workspace-owner',ownerId);
-  localStorage.setItem(accountSeenKey(ownerId),'1');
+  try{
+   localStorage.setItem('entelaqtak-workspace-owner',ownerId);
+   localStorage.setItem(accountSeenKey(ownerId),'1');
+  }catch(storageError){console.warn('تعذر حفظ علامات ملكية مساحة العمل على هذا المتصفح:',storageError);}
   saveLocalWorkspace();
   renderAll();
   const syncSnapshotJson=JSON.stringify(state);
@@ -1318,7 +1324,7 @@ function isolateWorkspaceForAccount(ownerId){
   if(!seen)return false;
   replaceWorkspaceState(readWorkspaceCache(accountCacheKey(ownerId))||{});
   try{localStorage.setItem('entelaqtak-workspace-owner',ownerId);}catch(error){console.warn('Could not set workspace owner.',error);}
-  localChangesPending=localStorage.getItem(accountDirtyKey(ownerId))==='1'||localStorage.getItem(CLOUD_DIRTY_OWNER_KEY)===ownerId;
+  localChangesPending=isAccountWorkspaceDirty(ownerId);
   renderAll();
   return true;
  }
@@ -1330,7 +1336,7 @@ function isolateWorkspaceForAccount(ownerId){
   const marker=localStorage.getItem(CLOUD_DIRTY_OWNER_KEY);
   if(marker&&marker!==ownerId)localStorage.removeItem(CLOUD_DIRTY_OWNER_KEY);
  }catch(error){console.warn('Could not switch workspace owner safely.',error);}
- localChangesPending=localStorage.getItem(accountDirtyKey(ownerId))==='1'||localStorage.getItem(CLOUD_DIRTY_OWNER_KEY)===ownerId;
+ localChangesPending=isAccountWorkspaceDirty(ownerId);
  renderAll();
  return true;
 }
@@ -1367,8 +1373,7 @@ async function connectAuth(){
    if(previousUserId&&previousUserId!==nextUser?.id)writeWorkspaceCache(accountCacheKey(previousUserId),state);
    currentUser=nextUser;
    if(event==='INITIAL_SESSION')authSessionReady=true;
-   if(currentUser)isolateWorkspaceForAccount(currentUser.id);
-   if(previousUserId&&currentUser?.id!==previousUserId){
+   if(previousUserId&&previousUserId!==nextUser?.id){
     clearTimeout(cloudSaveTimer);
     cloudSaveTimer=null;
     cloudSavePending=false;
@@ -1376,6 +1381,7 @@ async function connectAuth(){
     localChangesPending=false;
     stopWorkspaceRealtime();
    }
+   if(currentUser)isolateWorkspaceForAccount(currentUser.id);
    if(event==='SIGNED_OUT'&&previousUserId)restoreGuestWorkspace();
    updateAccountUI();
    if(event==='PASSWORD_RECOVERY'){
