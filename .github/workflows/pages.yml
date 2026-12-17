@@ -110,6 +110,8 @@ jobs:
           }
           assert(worker.includes("entelaqtak-shell-v91"), 'Service worker cache version was not bumped.');
           assert(!worker.includes("ignoreSearch:true") && !worker.includes("ignoreSearch: true") && worker.includes("caches.match(request)"), 'Service worker must preserve versioned asset URLs in cache lookups.');
+          assert(!fs.existsSync('supabase/functions/elevenlabs-speech/index.ts'), 'Retired text-to-speech endpoint must not remain in the source tree.');
+          assert(workspace.includes('إدارة القنوات') && platformHub.includes('إدارة القنوات وروابطها') && platformHub.includes('لا يوجد اتصال مباشر بالحسابات'), 'Channel manager must accurately describe its working save-links scope without claiming live integrations.');
           const visitor = fs.readFileSync('visitor-tracker.js', 'utf8');
           const signup = fs.readFileSync('supabase/functions/username-signup/index.ts', 'utf8');
           const heartbeat = fs.readFileSync('supabase/functions/visitor-heartbeat/index.ts', 'utf8');
