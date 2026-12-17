@@ -108,8 +108,11 @@ jobs:
             const count = platformHub.split(needle).length - 1;
             assert(count === 1, 'Expected exactly one click handler for ' + id + ', found ' + count);
           }
-          assert(worker.includes("entelaqtak-shell-v91"), 'Service worker cache version was not bumped.');
+          assert(worker.includes("entelaqtak-shell-v92"), 'Service worker cache version was not bumped.');
           assert(!worker.includes("ignoreSearch:true") && !worker.includes("ignoreSearch: true") && worker.includes("caches.match(request)"), 'Service worker must preserve versioned asset URLs in cache lookups.');
+          assert(!fs.existsSync('supabase/functions/elevenlabs-speech/index.ts'), 'Retired text-to-speech endpoint must not remain in the source tree.');
+          assert(workspace.includes('إدارة القنوات') && platformHub.includes('إدارة القنوات وروابطها') && platformHub.includes('لا يوجد اتصال مباشر بالحسابات'), 'Channel manager must accurately describe its working save-links scope without claiming live integrations.');
+          assert(!workspace.includes('ربط المنصات') && !platformHub.includes('ربط المنصات') && !fs.readFileSync('sidebar-organizer.js', 'utf8').includes('ربط المنصات'), 'Retired direct-platform-connection labels must not be advertised.');
           const visitor = fs.readFileSync('visitor-tracker.js', 'utf8');
           const signup = fs.readFileSync('supabase/functions/username-signup/index.ts', 'utf8');
           const heartbeat = fs.readFileSync('supabase/functions/visitor-heartbeat/index.ts', 'utf8');
@@ -264,7 +267,7 @@ jobs:
           if "unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js" not in admin:
               errors.append("admin.html: Supabase CDN fallback is missing")
           worker = Path("service-worker.js").read_text(encoding="utf-8")
-          if "entelaqtak-shell-v90" not in worker:
+          if "entelaqtak-shell-v92" not in worker:
               errors.append("service-worker.js: shell cache version was not bumped")
           def cached_asset(name):
               return f"\'./{name}\'" in worker or f"\'./{name}?v=" in worker
@@ -471,7 +474,7 @@ jobs:
           deno-version: v2.x
       - name: Check Supabase Edge Functions
         run: |
-          deno check supabase/functions/ai-assistant/index.ts supabase/functions/elevenlabs-speech/index.ts
+          deno check supabase/functions/ai-assistant/index.ts
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
