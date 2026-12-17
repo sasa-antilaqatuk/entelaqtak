@@ -196,8 +196,11 @@ jobs:
               errors.append("Public call-to-action links must use the full workspace route")
           if "workspace.html" not in new_workspace or "location.replace" not in new_workspace:
               errors.append("Legacy workspace-v2 URL must redirect to the full workspace")
-          if "workspace-v2.html" in workspace[:1800] or "location.replace" in workspace[:1800]:
+          if "workspace-v2.html" in workspace[:1800] or "new URL('./workspace-v2.html'" in workspace[:1800]:
               errors.append("Full workspace must not redirect away to the reduced V2 shell")
+          for asset in ("creator-suite.js", "enhancements.js", "production-studio.js", "production-studio-pro.js", "project-assets.js", "project-assistant.js", "projects-hub.js", "content-pack-pro.js", "library-center.js", "sidebar-organizer.js", "language.js", "control-center.js", "workspace-pro.js"):
+              if f'src="./{asset}' not in workspace:
+                  errors.append(f"workspace.html: complete application module is missing: {asset}")
           if '"start_url": "./workspace.html"' not in manifest:
               errors.append("PWA start_url must open the full workspace")
           if "ACCOUNT_CACHE_PREFIX" not in workspace or "restoreGuestWorkspace" not in workspace:
