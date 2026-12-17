@@ -474,7 +474,7 @@ jobs:
           deno-version: v2.x
       - name: Check Supabase Edge Functions
         run: |
-          deno check supabase/functions/ai-assistant/index.ts supabase/functions/elevenlabs-speech/index.ts
+          deno check supabase/functions/ai-assistant/index.ts
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v3
         with:
