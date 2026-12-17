@@ -107,7 +107,7 @@ jobs:
             const count = platformHub.split(needle).length - 1;
             assert(count === 1, 'Expected exactly one click handler for ' + id + ', found ' + count);
           }
-          assert(worker.includes("entelaqtak-shell-v87"), 'Service worker cache version was not bumped.');
+          assert(worker.includes("entelaqtak-shell-v90"), 'Service worker cache version was not bumped.');
           assert(!worker.includes("ignoreSearch:true") && !worker.includes("ignoreSearch: true") && worker.includes("caches.match(request)"), 'Service worker must preserve versioned asset URLs in cache lookups.');
           const visitor = fs.readFileSync('visitor-tracker.js', 'utf8');
           const signup = fs.readFileSync('supabase/functions/username-signup/index.ts', 'utf8');
@@ -188,8 +188,24 @@ jobs:
                   errors.append(f"{page}: design-system.css cache version is stale")
           landing = Path("index.html").read_text(encoding="utf-8")
           new_workspace = Path("workspace-v2.html").read_text(encoding="utf-8")
-          if "entelaqtak-v2.css?v=20261209-1" not in landing or "entelaqtak-v2.css?v=20261209-1" not in new_workspace:
-              errors.append("V2 landing/workspace must link the new design system")
+          workspace = Path("workspace.html").read_text(encoding="utf-8")
+          manifest = Path("manifest.webmanifest").read_text(encoding="utf-8")
+          if "entelaqtak-v2.css?v=20261209-1" not in landing:
+              errors.append("Public landing page must retain its design stylesheet")
+          if "workspace.html" not in landing or "workspace-v2.html" in landing:
+              errors.append("Public call-to-action links must use the full workspace route")
+          if "workspace.html" not in new_workspace or "location.replace" not in new_workspace:
+              errors.append("Legacy workspace-v2 URL must redirect to the full workspace")
+          if "workspace-v2.html" in workspace[:1800] or "location.replace" in workspace[:1800]:
+              errors.append("Full workspace must not redirect away to the reduced V2 shell")
+          if '"start_url": "./workspace.html"' not in manifest:
+              errors.append("PWA start_url must open the full workspace")
+          if "ACCOUNT_CACHE_PREFIX" not in workspace or "restoreGuestWorkspace" not in workspace:
+              errors.append("Per-account and guest workspace separation must remain active")
+          if "challengeSource.completed" not in workspace or "lastAiResults" not in workspace:
+              errors.append("Workspace V2 data migration must preserve challenge completion and AI results")
+          if "recoveryBackupCard" not in workspace or "RECOVERY_BACKUP_KEY" not in workspace:
+              errors.append("Corrupt local data recovery controls are missing")
           cherry_css = Path("cherry-cola.css").read_text(encoding="utf-8")
           if "--bg:#2B010B" not in cherry_css or "--accent:#D4193C" not in cherry_css or "#FF6B7A" not in cherry_css:
               errors.append("cherry-cola.css: Cherry Cola palette is incomplete")
@@ -242,7 +258,7 @@ jobs:
           if "unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js" not in admin:
               errors.append("admin.html: Supabase CDN fallback is missing")
           worker = Path("service-worker.js").read_text(encoding="utf-8")
-          if "entelaqtak-shell-v87" not in worker:
+          if "entelaqtak-shell-v90" not in worker:
               errors.append("service-worker.js: shell cache version was not bumped")
           def cached_asset(name):
               return f"\'./{name}\'" in worker or f"\'./{name}?v=" in worker
@@ -256,8 +272,8 @@ jobs:
               errors.append("service-worker.js: button stylesheet missing from offline cache")
           if not cached_asset("production-studio-pro.js") or not cached_asset("production-studio-pro.css"):
               errors.append("service-worker.js: Production Studio PRO assets missing from offline cache")
-          if not cached_asset("entelaqtak-v2.css") or not cached_asset("entelaqtak-v2.js") or not cached_asset("workspace-v2.html"):
-              errors.append("service-worker.js: V2 workspace assets are not cached")
+          if not cached_asset("workspace.html") or not cached_asset("workspace-v2.html"):
+              errors.append("service-worker.js: full workspace and legacy route alias are not cached")
           for page in versions:
               html = Path(page).read_text(encoding="utf-8")
               if 'button-system.css?v=20261208-cherryfix-2' not in html:
