@@ -199,6 +199,8 @@ jobs:
               errors.append("workspace.html must render the full application instead of redirecting to V2")
           if manifest.get("start_url") != "./workspace.html":
               errors.append("PWA start_url must open the complete workspace")
+          if "challengeSource.completed" not in workspace or "completedDays.has(i+1)" not in workspace:
+              errors.append("Workspace must migrate V2 challenge progress without losing completed days")
           for asset in ("creator-suite.js", "enhancements.js", "production-studio.js", "production-studio-pro.js", "project-assets.js", "project-assistant.js", "projects-hub.js", "content-pack-pro.js", "library-center.js", "sidebar-organizer.js", "language.js", "control-center.js", "workspace-pro.js"):
               if f'src="./{asset}' not in workspace:
                   errors.append(f"workspace.html: complete app module is not linked: {asset}")
@@ -254,8 +256,8 @@ jobs:
           if "unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js" not in admin:
               errors.append("admin.html: Supabase CDN fallback is missing")
           worker = Path("service-worker.js").read_text(encoding="utf-8")
-          if "entelaqtak-shell-v87" not in worker:
-              errors.append("service-worker.js: shell cache version was not bumped")
+          if "entelaqtak-shell-v87" not in worker or "entelaqtak-shell-v90" not in worker:
+              errors.append("service-worker.js: shell cache version was not bumped to v90")
           def cached_asset(name):
               return f"\'./{name}\'" in worker or f"\'./{name}?v=" in worker
           if not cached_asset("sidebar-system.css"):
