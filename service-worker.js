@@ -1,6 +1,6 @@
 'use strict';
-const PREVIOUS_CACHE_NAME = 'entelaqtak-shell-v90';
-const CACHE_NAME = 'entelaqtak-shell-v91';
+const PREVIOUS_CACHE_NAME = 'entelaqtak-shell-v91';
+const CACHE_NAME = 'entelaqtak-shell-v92';
 const APP_FILES = [
   './', './index.html', './workspace.html', './workspace-v2.html',
   './entelaqtak-v2.css?v=20261209-1', './entelaqtak-v2.js?v=20261209-1',
