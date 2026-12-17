@@ -187,9 +187,20 @@ jobs:
               if f"design-system.css?v={version}" not in html:
                   errors.append(f"{page}: design-system.css cache version is stale")
           landing = Path("index.html").read_text(encoding="utf-8")
-          new_workspace = Path("workspace-v2.html").read_text(encoding="utf-8")
-          if "entelaqtak-v2.css?v=20261209-1" not in landing or "entelaqtak-v2.css?v=20261209-1" not in new_workspace:
-              errors.append("V2 landing/workspace must link the new design system")
+          compatibility_workspace = Path("workspace-v2.html").read_text(encoding="utf-8")
+          workspace = Path("workspace.html").read_text(encoding="utf-8")
+          manifest = json.loads(Path("manifest.webmanifest").read_text(encoding="utf-8"))
+          if "./workspace.html" not in landing:
+              errors.append("Public landing CTAs must open the complete workspace")
+          if "window.location.replace(target.href)" not in compatibility_workspace or "./workspace.html" not in compatibility_workspace:
+              errors.append("workspace-v2.html must safely redirect to the complete workspace")
+          if "window.location.replace(target.href)" in workspace or "workspace-v2.html" in workspace:
+              errors.append("workspace.html must render the full application instead of redirecting to V2")
+          if manifest.get("start_url") != "./workspace.html":
+              errors.append("PWA start_url must open the complete workspace")
+          for asset in ("creator-suite.js", "enhancements.js", "production-studio.js", "production-studio-pro.js", "project-assets.js", "project-assistant.js", "projects-hub.js", "content-pack-pro.js", "library-center.js", "sidebar-organizer.js", "language.js", "control-center.js", "workspace-pro.js"):
+              if f'src="./{asset}' not in workspace:
+                  errors.append(f"workspace.html: complete app module is not linked: {asset}")
           cherry_css = Path("cherry-cola.css").read_text(encoding="utf-8")
           if "--bg:#2B010B" not in cherry_css or "--accent:#D4193C" not in cherry_css or "#FF6B7A" not in cherry_css:
               errors.append("cherry-cola.css: Cherry Cola palette is incomplete")
