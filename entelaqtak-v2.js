@@ -7,6 +7,9 @@
   };
   const STORAGE_KEY = 'entelaqtak-v1';
   const OWNER_KEY = 'entelaqtak-workspace-owner';
+  const ACCOUNT_CACHE_PREFIX = 'entelaqtak-account-cache-v1:';
+  const GUEST_CACHE_KEY = 'entelaqtak-guest-cache-v1';
+  const RECOVERY_KEY = 'entelaqtak-corrupt-backup-v1';
   const $ = id => document.getElementById(id);
   const isObject = value => value && typeof value === 'object' && !Array.isArray(value);
   const defaults = {
@@ -23,23 +26,90 @@
     settings: { aiMode: 'remote' }
   };
 
+  function normalizeState(source) {
+    const initial = Object.assign({}, defaults, isObject(source) ? source : {});
+    ['ideas', 'packs', 'productionProjects', 'posts', 'metrics', 'scriptTemplates'].forEach(key => {
+      initial[key] = Array.isArray(initial[key]) ? initial[key].filter(isObject) : [];
+    });
+    if (!isObject(initial.challenge)) initial.challenge = { completed: [] };
+    const legacyChallengeDays = Array.from({ length: 30 }, (_, index) => initial.challenge[index] === true ? index + 1 : null).filter(Boolean);
+    const savedChallengeDays = Array.isArray(initial.challenge.completed) ? initial.challenge.completed.map(Number).filter(day => Number.isInteger(day) && day >= 1 && day <= 30) : [];
+    initial.challenge = Object.assign({}, initial.challenge, {
+      completed: Array.from(new Set([...legacyChallengeDays, ...savedChallengeDays])).sort((a, b) => a - b)
+    });
+    if (!isObject(initial.focus)) initial.focus = { text: '', done: false };
+    if (!isObject(initial.settings)) initial.settings = { aiMode: 'remote' };
+    if (!isObject(initial.prePublishChecks)) initial.prePublishChecks = {};
+    if (!isObject(initial.lastAiResults)) initial.lastAiResults = {};
+    return initial;
+  }
+
+  function accountCacheKey(userId) {
+    return ACCOUNT_CACHE_PREFIX + String(userId || '');
+  }
+
+  function readJsonStorage(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return isObject(parsed) ? parsed : null;
+    } catch (error) {
+      console.warn('تعذر قراءة نسخة مساحة العمل المحفوظة:', key, error);
+      return null;
+    }
+  }
+
+  function readAccountCache(userId) {
+    return userId ? normalizeState(readJsonStorage(accountCacheKey(userId))) : null;
+  }
+
+  function writeWorkspaceCache(key, source) {
+    try {
+      localStorage.setItem(key, JSON.stringify(source));
+      return true;
+    } catch (error) {
+      console.warn('تعذر تحديث النسخة المحلية الاحتياطية:', key, error);
+      return false;
+    }
+  }
+
+  function hasWorkspaceData(source) {
+    if (!isObject(source)) return false;
+    return ['ideas', 'packs', 'productionProjects', 'posts', 'metrics', 'scriptTemplates']
+      .some(key => Array.isArray(source[key]) && source[key].length > 0) ||
+      Boolean(source.lastAiResults && Object.keys(source.lastAiResults).length) ||
+      Boolean(source.focus && String(source.focus.text || '').trim()) ||
+      Boolean(source.challenge && Array.isArray(source.challenge.completed) && source.challenge.completed.length);
+  }
+
+  function cacheCurrentAccount() {
+    const owner = localStorage.getItem(OWNER_KEY);
+    if (currentUser && owner === currentUser.id) {
+      writeWorkspaceCache(accountCacheKey(currentUser.id), state);
+    }
+  }
+
+  function restoreGuestWorkspace() {
+    const guest = readJsonStorage(GUEST_CACHE_KEY);
+    localStorage.removeItem(OWNER_KEY);
+    state = normalizeState(guest || null);
+    saveLocal(false);
+  }
+
   function readState() {
     try {
-      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-      const initial = Object.assign({}, defaults, isObject(raw) ? raw : {});
-      ['ideas', 'packs', 'productionProjects', 'posts', 'metrics', 'scriptTemplates'].forEach(key => {
-        if (!Array.isArray(initial[key])) initial[key] = [];
-      });
-      if (!isObject(initial.challenge)) initial.challenge = { completed: [] };
-      const legacyChallengeDays = Array.from({ length: 30 }, (_, index) => initial.challenge[index] === true ? index + 1 : null).filter(Boolean);
-      const savedChallengeDays = Array.isArray(initial.challenge.completed) ? initial.challenge.completed.map(Number).filter(day => Number.isInteger(day) && day >= 1 && day <= 30) : [];
-      initial.challenge.completed = Array.from(new Set([...legacyChallengeDays, ...savedChallengeDays])).sort((a, b) => a - b);
-      if (!isObject(initial.settings)) initial.settings = { aiMode: 'remote' };
-      if (!isObject(initial.lastAiResults)) initial.lastAiResults = {};
-      return initial;
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return normalizeState(raw ? JSON.parse(raw) : null);
     } catch (error) {
-      console.warn('تعذر قراءة مساحة العمل المحلية.', error);
-      return Object.assign({}, defaults, { lastAiResults: {} });
+      console.warn('تعذر قراءة مساحة العمل المحلية. تم الاحتفاظ بنسخة من البيانات التالفة للاستعادة.', error);
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) localStorage.setItem(RECOVERY_KEY, raw);
+      } catch (backupError) {
+        console.warn('تعذر حفظ نسخة الاستعادة المحلية:', backupError);
+      }
+      return normalizeState(null);
     }
   }
 
@@ -115,6 +185,7 @@
     try {
       state.schemaVersion = 5;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      cacheCurrentAccount();
       updateStatus();
       if (allowCloud !== false) queueCloudSave();
     } catch (error) {
@@ -561,9 +632,15 @@
     sbClient.auth.onAuthStateChange((_event, session) => {
       setTimeout(async () => {
         const previous = currentUser && currentUser.id;
-        currentUser = session && session.user ? session.user : null;
+        const nextUser = session && session.user ? session.user : null;
+        if (previous && (!nextUser || nextUser.id !== previous)) {
+          writeWorkspaceCache(accountCacheKey(previous), state);
+        }
+        currentUser = nextUser;
         if (currentUser && currentUser.id !== previous) {
           try { await loadCloudWorkspace(); } catch (error) { setAccountMessage(error.message, true); }
+        } else if (!currentUser && previous) {
+          restoreGuestWorkspace();
         }
         updateStatus();
         if (currentView === 'settings') renderView('settings');
@@ -578,14 +655,21 @@
     if (!sbClient || !currentUser) return;
     const userId = currentUser.id;
     const existingOwner = localStorage.getItem(OWNER_KEY);
+    const accountCache = readAccountCache(userId);
     if (existingOwner && existingOwner !== userId) {
-      state = Object.assign({}, defaults, { lastAiResults: {} });
+      state = accountCache || normalizeState(null);
+    } else if (!existingOwner && hasWorkspaceData(state)) {
+      // Never silently copy an anonymous device workspace into a signed-in account.
+      writeWorkspaceCache(GUEST_CACHE_KEY, state);
+      state = accountCache || normalizeState(null);
+    } else if (!hasWorkspaceData(state) && accountCache) {
+      state = accountCache;
     }
     const localCopy = JSON.parse(JSON.stringify(state));
     const result = await sbClient.from('user_workspaces').select('data').eq('user_id', userId).maybeSingle();
     if (result.error) throw result.error;
     const remote = result.data && isObject(result.data.data) ? result.data.data : null;
-    state = remote ? mergeWorkspace(localCopy, remote) : localCopy;
+    state = normalizeState(remote ? mergeWorkspace(localCopy, remote) : localCopy);
     localStorage.setItem(OWNER_KEY, userId);
     saveLocal(false);
     const write = await sbClient.from('user_workspaces').upsert({
@@ -898,10 +982,7 @@
         const parsed = JSON.parse(String(reader.result || '{}'));
         const incoming = isObject(parsed.data) ? parsed.data : parsed;
         if (!isObject(incoming)) throw new Error('الملف لا يحتوي على نسخة صالحة.');
-        const safeState = Object.assign({}, defaults, incoming);
-        ['ideas', 'packs', 'productionProjects', 'posts', 'metrics', 'scriptTemplates'].forEach(key => {
-          if (!Array.isArray(safeState[key])) safeState[key] = [];
-        });
+        const safeState = normalizeState(incoming);
         if (!confirm('استيراد النسخة هيستبدل بيانات مساحة العمل الحالية على هذا الجهاز. هل تريد المتابعة؟')) return;
         state = safeState;
         saveLocal(true);
@@ -990,9 +1071,14 @@
       if (!sbClient || !currentUser) return showToast('مفيش حساب متصل حاليًا.');
       sbClient.auth.signOut().then(result => {
         if (result.error) throw result.error;
+        const signedOutUser = currentUser;
+        if (signedOutUser) writeWorkspaceCache(accountCacheKey(signedOutUser.id), state);
         currentUser = null;
+        clearTimeout(cloudSaveTimer);
+        cloudSavePending = false;
+        restoreGuestWorkspace();
         updateStatus();
-        setAccountMessage('تم تسجيل الخروج. نسخة الجهاز لم يتم حذفها.');
+        setAccountMessage('تم تسجيل الخروج. بيانات الحساب محفوظة في نسخته المحلية، وبيانات الزائر منفصلة.');
         renderView('settings');
       }).catch(error => setAccountMessage(error.message, true));
     } else if (action === 'copy-output') {
