@@ -1318,7 +1318,7 @@ function isolateWorkspaceForAccount(ownerId){
   if(!seen)return false;
   replaceWorkspaceState(readWorkspaceCache(accountCacheKey(ownerId))||{});
   try{localStorage.setItem('entelaqtak-workspace-owner',ownerId);}catch(error){console.warn('Could not set workspace owner.',error);}
-  localChangesPending=workspaceHasPendingLocalChanges(ownerId);
+  localChangesPending=localStorage.getItem(accountDirtyKey(ownerId))==='1'||localStorage.getItem(CLOUD_DIRTY_OWNER_KEY)===ownerId;
   renderAll();
   return true;
  }
@@ -1330,7 +1330,7 @@ function isolateWorkspaceForAccount(ownerId){
   const marker=localStorage.getItem(CLOUD_DIRTY_OWNER_KEY);
   if(marker&&marker!==ownerId)localStorage.removeItem(CLOUD_DIRTY_OWNER_KEY);
  }catch(error){console.warn('Could not switch workspace owner safely.',error);}
- localChangesPending=workspaceHasPendingLocalChanges(ownerId);
+ localChangesPending=localStorage.getItem(accountDirtyKey(ownerId))==='1'||localStorage.getItem(CLOUD_DIRTY_OWNER_KEY)===ownerId;
  renderAll();
  return true;
 }
