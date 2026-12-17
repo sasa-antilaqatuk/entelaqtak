@@ -136,7 +136,7 @@ function copyText(t){if(!t.trim())return app.toast('لا يوجد نص لنسخ�
 function downloadText(name,t){if(!t.trim())return app.toast('لا يوجد محتوى للتحميل.');const u=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
 const originalGo=app.go;
 app.go=id=>{originalGo(id);if(id==='brain')renderBrain();if(id==='brand')renderBrand();if(id==='lab')renderExperiments();if(id==='academy')renderAcademy();};
-links.forEach(([id])=>{const b=nav.querySelector('[data-view="'+id+'"]');if(b)b.addEventListener('click',()=>app.go(id));});
-app.addViews&&links.forEach(x=>app.addViews.add(x[0]));if(app.addViews)app.addViews.add('lab');const titlesView=$('view-titles');if(titlesView){const titleHead=titlesView.querySelector('.head');if(titleHead){const shortcut=document.createElement('button');shortcut.className='btn alt small';shortcut.type='button';shortcut.textContent='اختبر العناوين A/B';shortcut.addEventListener('click',()=>app.go('lab'));titleHead.appendChild(shortcut);}}
+// workspace.html binds existing sidebar buttons once and resolves the latest app router at click time.
+if(app.addViews)links.forEach(([id])=>app.addViews.add(id));if(app.addViews)app.addViews.add('lab');const titlesView=$('view-titles');if(titlesView){const titleHead=titlesView.querySelector('.head');if(titleHead){const shortcut=document.createElement('button');shortcut.className='btn alt small';shortcut.type='button';shortcut.textContent='اختبر العناوين A/B';shortcut.addEventListener('click',()=>app.go('lab'));titleHead.appendChild(shortcut);}}
 renderBrain();renderBrand();renderExperiments();renderAcademy();app.save();
 })();

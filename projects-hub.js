@@ -52,8 +52,9 @@
     navButton.dataset.view = 'projects';
     navButton.innerHTML = '<i>▦</i><span>مشاريعي</span>';
     nav.appendChild(navButton);
+    // This button is injected after the core router has bound static navigation.
+    navButton.addEventListener('click', () => app.go('projects'));
   }
-  navButton.addEventListener('click', () => app.go('projects'));
 
   let searchTerm = '';
   let activeFilter = 'all';

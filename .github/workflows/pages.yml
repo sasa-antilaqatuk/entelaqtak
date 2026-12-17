@@ -83,6 +83,7 @@ jobs:
           const polish = fs.readFileSync('ui-polish.css', 'utf8');
           const sidebar = fs.readFileSync('sidebar-system.css', 'utf8');
           const production = fs.readFileSync('production-studio.js', 'utf8');
+          const creatorSuite = fs.readFileSync('creator-suite.js', 'utf8');
           const worker = fs.readFileSync('service-worker.js', 'utf8');
           const diagnostics = fs.readFileSync('enhancements.js', 'utf8');
           const assert = (condition, message) => { if (!condition) throw new Error(message); };
@@ -127,6 +128,7 @@ jobs:
           assert(hasCachedAsset('responsive-system.css'), 'Responsive stylesheet missing from offline app shell.');
           assert(workspace.includes("DOMContentLoaded") && workspace.includes("window.EntelaqtakApp?.go(initialView)"), "Saved dynamic views must be restored after deferred feature modules load.");
           assert(workspace.includes("const route=window.EntelaqtakApp?.go") && workspace.includes("route(b.dataset.view)") && workspace.includes("route(button.dataset.go)"), 'Navigation must call the current feature-aware application router.');
+          assert(!creatorSuite.includes("b.addEventListener('click',()=>app.go(id))"), 'Creator Suite must not register duplicate handlers on static sidebar controls.');
           assert(production.includes("app.go = function(id)") && !production.includes("productionNav.addEventListener('click', () => render())"), 'Production Studio route must use the shared application router without duplicate rendering.');
           assert(production.includes("__entelaqtakProductionStudioStatus = 'ready'") && production.includes("Production Studio initialization failed:") && production.includes("const existingView = document.getElementById('view-production')"), 'Production Studio must expose initialization state and recover from existing-view or startup errors.');
           assert(workspace.includes('home-tools-directory') && workspace.includes('home-primary-tools'), 'Visible home tool directory and primary shortcuts are missing.');
@@ -136,6 +138,7 @@ jobs:
           assert(sidebar.includes('Sidebar System v6') && sidebar.includes('html.sidebar-js-ready #workspaceSidebar.sidebar.is-drawer-open') && sidebar.includes('.sidebar-drawer-backdrop[hidden]'), 'Unified sidebar drawer rules or overlay visibility are missing.');
           assert(organizer.includes('organizedV5') && organizer.includes('nav-label') && organizer.includes('nav-home-shortcut'), 'Sidebar text labels or single home shortcut are missing.');
           const projectsHub = fs.readFileSync('projects-hub.js', 'utf8');
+          assert(projectsHub.includes("    nav.appendChild(navButton);\n    // This button is injected after the core router has bound static navigation.\n    navButton.addEventListener('click', () => app.go('projects'));"), 'Projects Hub must bind navigation only when creating its late navigation button.');
           assert(workspace.includes('projects-hub.css?v=20261208-cherryfix-2') && workspace.includes('projects-hub.js?v=20261125-project-hub-1'), 'Projects Hub assets are not linked.');
           assert(organizer.includes("['projects','مشاريعي','▦']") && projectsHub.includes('app.addViews.add(\'projects\')') && projectsHub.includes('openProductionProject'), 'Projects Hub module and routes are not linked.');
           assert(hasCachedAsset('projects-hub.js') && hasCachedAsset('projects-hub.css'), 'Projects Hub offline assets are missing.');
