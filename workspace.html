@@ -940,7 +940,8 @@ function normalizeState(input){
  out.posts=records('posts').map(x=>({...x,title:String(x.title||''),platform:String(x.platform||''),date:/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))?String(x.date):'',status:['plan','planned','progress','done'].includes(x.status)?(x.status==='planned'?'plan':x.status):'plan'})).filter(x=>x.date);
  out.metrics=records('metrics').map(x=>({...x,title:String(x.title||''),date:/^\d{4}-\d{2}-\d{2}$/.test(String(x.date||''))?String(x.date):'',views:Math.max(0,Number(x.views)||0),likes:Math.max(0,Number(x.likes)||0),comments:Math.max(0,Number(x.comments)||0),shares:Math.max(0,Number(x.shares)||0)})).filter(x=>x.date);
  const challengeSource=src.challenge&&typeof src.challenge==='object'&&!Array.isArray(src.challenge)?src.challenge:{};
- out.challenge=Object.fromEntries(Array.from({length:30},(_,i)=>[i,challengeSource[i]===true]));
+ const completedDays=new Set(Array.isArray(challengeSource.completed)?challengeSource.completed.map(Number).filter(day=>Number.isInteger(day)&&day>=1&&day<=30):[]);
+ out.challenge=Object.fromEntries(Array.from({length:30},(_,i)=>[i,challengeSource[i]===true||completedDays.has(i+1)]));
  out.focus=src.focus&&typeof src.focus==='object'&&!Array.isArray(src.focus)?{text:String(src.focus.text||'').slice(0,500),done:!!src.focus.done}:{...defaults.focus};
  out.settings={...defaults.settings,...(src.settings&&typeof src.settings==='object'&&!Array.isArray(src.settings)?src.settings:{})};
  out.profile=src.profile&&typeof src.profile==='object'&&!Array.isArray(src.profile)?{niche:String(src.profile.niche||'').slice(0,120),audience:String(src.profile.audience||'').slice(0,240),goal:String(src.profile.goal||'الاستمرارية والنشر المنتظم').slice(0,120),platforms:String(src.profile.platforms||'').slice(0,240)}:{niche:'',audience:'',goal:'الاستمرارية والنشر المنتظم',platforms:''};
