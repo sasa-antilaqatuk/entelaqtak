@@ -5,7 +5,7 @@
   "description": "مساحة عربية لتخطيط المحتوى وكتابة السكريبتات وتجهيز الإنتاج وتنظيم النشر.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./workspace-v2.html",
+  "start_url": "./workspace.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0b0e13",
