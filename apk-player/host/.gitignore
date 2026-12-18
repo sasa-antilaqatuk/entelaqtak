@@ -1,0 +1,8 @@
+# Host secrets and runtime files
+.env
+.env.*
+!.env.example
+adbkey
+adbkey.pub
+*.apk
+*.log
