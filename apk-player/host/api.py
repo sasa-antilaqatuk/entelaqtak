@@ -57,7 +57,7 @@ def health():
         "checkedAt": int(time.time())
     }
 
-@app.post("/api/auth/check")
+@app.api_route("/api/auth/check", methods=["GET", "POST"])
 def auth_check(authorization: str | None = Header(default=None)):
     require_auth(authorization)
     return JSONResponse(status_code=204, content=None)
