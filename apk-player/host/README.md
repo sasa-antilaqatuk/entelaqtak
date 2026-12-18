@@ -16,9 +16,9 @@ This folder contains the self-hosted Android runtime. GitHub Pages serves only t
 2. Install Docker Engine + Docker Compose, Android platform-tools (adb), and an HTTPS reverse proxy/tunnel such as Cloudflare Tunnel.
 3. Check KVM: test -e /dev/kvm && ls -l /dev/kvm
 4. Create an ADB key on the server: adb keygen ./adbkey
-5. Copy the single-line contents of ./adbkey into ADBKEY in your private .env file. Keep the private key secret.
-6. Copy .env.example to .env and set ADBKEY, APP_ACCESS_TOKEN, PUBLIC_URL, and CORS_ORIGINS.
-7. Start the stack: docker compose up -d --build
+5. Copy .env.example to .env and set APP_ACCESS_TOKEN, PUBLIC_URL, and CORS_ORIGINS.
+6. In the same shell, export the private key for Docker Compose: export ADBKEY="$(cat ./adbkey)". Keep the key file private and never commit it.
+7. Start the stack from this shell: docker compose up -d --build
 8. Route your public HTTPS hostname to http://127.0.0.1:8080 using your HTTPS tunnel/reverse proxy. Keep ADB port 5555 private.
 9. In SASA APK PLAYER, open Settings and enter the same PUBLIC_URL and APP_ACCESS_TOKEN.
 
