@@ -1,0 +1,9 @@
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt
+RUN git clone --depth 1 https://github.com/google/android-emulator-container-scripts.git
+RUN pip install --no-cache-dir ./android-emulator-container-scripts/gateway
+COPY start-gateway.sh /usr/local/bin/start-gateway.sh
+RUN chmod +x /usr/local/bin/start-gateway.sh
+EXPOSE 8080
+CMD ["/usr/local/bin/start-gateway.sh"]
